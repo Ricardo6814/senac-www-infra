@@ -1,0 +1,41 @@
+{
+  "name": "senac-www",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "frontend",
+    "api",
+    "backend"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w api",
+    "dev:frontend": "npm run dev -w frontend",
+    "build": "npm run build -w backend && npm run build -w api && npm run build -w frontend",
+    "typecheck": "tsc --noEmit && npm run typecheck -w frontend",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "db:generate": "prisma generate --schema database/prisma/schema.prisma",
+    "db:migrate": "prisma migrate deploy --schema database/prisma/schema.prisma",
+    "db:seed": "tsx database/prisma/seed.ts",
+    "test:browser": "node tests/browser/completion.cjs",
+    "mobile:typecheck": "npm --prefix mobile run typecheck",
+    "mobile:export": "npm --prefix mobile run export"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "argon2": "0.44.0",
+    "prisma": "6.19.0",
+    "tsx": "^4.20.6"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4",
+    "@types/node": "^24.10.0",
+    "supertest": "^7.1.4",
+    "@types/supertest": "^6.0.3",
+    "playwright": "1.62.1"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

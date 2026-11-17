@@ -1,0 +1,36 @@
+node_modules/
+dist/
+.env
+*.log
+coverage/
+database/backups/*
+!database/backups/.gitkeep
+playwright-report/
+
+# Credenciais e configuração local
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.dump
+*.sql.gz
+*.zip
+.DS_Store
+Thumbs.db
+
+test-results/
+
+# App nativo e arquivos locais de build
+.expo/
+mobile/android/
+mobile/ios/
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+__pycache__/
+mobile/google-services.json
+mobile/GoogleService-Info.plist

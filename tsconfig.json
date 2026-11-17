@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "include": [
+    "api/src/**/*.ts",
+    "backend/src/**/*.ts",
+    "database/prisma/seed.ts",
+    "tests/**/*.ts"
+  ]
+}

@@ -1,0 +1,6 @@
+# Opcional: saída HTTPS para o gateway Expo; API continua sem porta publicada.
+services:
+  api:
+    networks: [internal, push-egress]
+networks:
+  push-egress: {}

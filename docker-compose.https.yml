@@ -1,0 +1,14 @@
+# Requer Docker Compose 2.24.4+ para !override.
+# TLS_DIR contém certificate.pem (cadeia completa) e key.pem, legíveis pelo UID 101.
+services:
+  frontend:
+    ports: !override
+      - "${APP_BIND_ADDRESS:-0.0.0.0}:${HTTPS_PORT:-3443}:8443"
+    volumes:
+      - ${TLS_DIR:?Defina TLS_DIR com certificado e chave}:/etc/nginx/tls:ro
+    command: [sh, -c, "cp /etc/nginx/https-server.conf /etc/nginx/conf.d/default.conf && exec nginx -g 'daemon off;'"]
+    healthcheck:
+      test: [CMD, wget, -Y, off, -q, --spider, http://127.0.0.1:8081/health/live]
+  api:
+    environment:
+      SESSION_COOKIE_SECURE: "true"
