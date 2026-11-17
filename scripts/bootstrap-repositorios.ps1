@@ -3,21 +3,27 @@ $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'Instale GitHub CLI e rode gh auth login.' }
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Instale Git.' }
-foreach ($part in @('api','backend','frontend','database','mobile')) {
-    $path = Join-Path $Root $part
+$modules = @(
+    @{ Folder='api'; Repo='senac-www-api' },
+    @{ Folder='backend'; Repo='senac-www-back' },
+    @{ Folder='frontend'; Repo='senac-www-front' },
+    @{ Folder='database'; Repo='senac-www-database' }
+)
+foreach ($module in $modules) {
+    $path = Join-Path $Root $module.Folder
     if (Test-Path $path) {
         if (-not (Test-Path (Join-Path $path '.git') -PathType Container)) {
-            throw "$path existe mas não é um clone separado."
+            throw "$path existe mas nao e um clone Git independente."
         }
-        Write-Host "Mantendo $part existente; sem sobrescrever alterações."
+        Write-Host "Mantendo $($module.Folder) existente; nenhuma alteracao sobrescrita."
     } else {
-        & gh repo clone "$Owner/senac-www-$part" "$path"
-        if ($LASTEXITCODE -ne 0) { throw "Falha ao clonar $part" }
+        & gh repo clone "$Owner/$($module.Repo)" "$path"
+        if ($LASTEXITCODE -ne 0) { throw "Falha ao clonar $($module.Repo)" }
     }
 }
-foreach ($required in @('api/package.json','backend/package.json','frontend/package.json','database/prisma/schema.prisma','mobile/package.json','docker/api.Dockerfile')) {
+foreach ($required in @('api/package.json','backend/package.json','frontend/package.json','database/prisma/schema.prisma','docker/api.Dockerfile')) {
     if (-not (Test-Path (Join-Path $Root $required) -PathType Leaf)) {
-        throw "Arquivo obrigatório ausente: $required"
+        throw "Arquivo obrigatorio ausente: $required"
     }
 }
-Write-Host 'Módulos prontos. Configure .env e execute instalar-windows.cmd.'
+Write-Host 'Componentes preparados. Configure .env e execute instalar-windows.cmd.'
