@@ -7,7 +7,8 @@ $modules = @(
     @{ Folder='api'; Repo='senac-www-api' },
     @{ Folder='backend'; Repo='senac-www-back' },
     @{ Folder='frontend'; Repo='senac-www-front' },
-    @{ Folder='database'; Repo='senac-www-database' }
+    @{ Folder='database'; Repo='senac-www-database' },
+    @{ Folder='mobile'; Repo='senac-www-mobile' }
 )
 foreach ($module in $modules) {
     $path = Join-Path $Root $module.Folder
@@ -21,7 +22,7 @@ foreach ($module in $modules) {
         if ($LASTEXITCODE -ne 0) { throw "Falha ao clonar $($module.Repo)" }
     }
 }
-foreach ($required in @('api/package.json','backend/package.json','frontend/package.json','database/prisma/schema.prisma','docker/api.Dockerfile')) {
+foreach ($required in @('api/package.json','backend/package.json','frontend/package.json','database/prisma/schema.prisma','mobile/package.json','docker/api.Dockerfile')) {
     if (-not (Test-Path (Join-Path $Root $required) -PathType Leaf)) {
         throw "Arquivo obrigatorio ausente: $required"
     }
