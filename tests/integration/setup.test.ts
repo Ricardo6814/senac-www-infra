@@ -1,0 +1,12 @@
+import { PrismaClient } from '@prisma/client';
+import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { beforeAll,afterAll,it,expect } from 'vitest';
+import { SetupService } from '../../backend/src/modules/operations/setup';
+import { AuthService } from '../../backend/src/modules/auth/service';
+if(!process.env.DATABASE_URL||new URL(process.env.DATABASE_URL).pathname!=='/senac_www_test')throw Error('Use senac_www_test.');
+const main=new PrismaClient(),name='senac_www_test_setup_'+randomUUID().replaceAll('-','');let db:PrismaClient,created=false;
+const token='codigo-ficticio-primeiro-acesso-com-mais-trinta-dois',password='Senha-ficticia-configuracao-2026!';
+beforeAll(async()=>{await main.$executeRawUnsafe('CREATE DATABASE '+name);created=true;const url=new URL(process.env.DATABASE_URL!);url.pathname='/'+name;execFileSync(process.execPath,['node_modules/prisma/build/index.js','migrate','deploy','--schema','database/prisma/schema.prisma'],{env:{...process.env,DATABASE_URL:url.toString()},stdio:'ignore',timeout:30000});db=new PrismaClient({datasources:{db:{url:url.toString()}}});},45000);
+afterAll(async()=>{if(db)await db.$disconnect();if(created)await main.$executeRawUnsafe('DROP DATABASE '+name);await main.$disconnect();});
+it('cria exatamente um primeiro administrador em chamadas concorrentes e permite login real',async()=>{const service=new SetupService(db,token);expect(await service.status()).toEqual({required:true,enabled:true});const input={name:'Administrador de teste',email:'ADMIN@EXAMPLE.INVALID',password,setupToken:token};const results=await Promise.allSettled([service.complete(input),service.complete(input)]);expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(1);expect(results.filter(r=>r.status==='rejected')).toHaveLength(1);expect(await db.user.count()).toBe(1);expect(await db.auditLog.count({where:{action:'INSTALLATION_COMPLETED'}})).toBe(1);const auth=new AuthService(db,'segredo-teste-primeiro-acesso-mais-trinta-dois');expect((await auth.login('admin@example.invalid',password)).user.role).toBe('ADMIN');expect((await service.status()).required).toBe(false);await expect(service.complete(input)).rejects.toMatchObject({status:409});});
