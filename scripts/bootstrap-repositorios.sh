@@ -4,7 +4,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 OWNER="${1:-Ricardo6814}"
 command -v gh >/dev/null || { echo 'Instale GitHub CLI e rode gh auth login.' >&2; exit 1; }
 command -v git >/dev/null || { echo 'Instale Git.' >&2; exit 1; }
-for mapping in 'api:senac-www-api' 'backend:senac-www-back' 'frontend:senac-www-front' 'database:senac-www-database'; do
+for mapping in 'api:senac-www-api' 'backend:senac-www-back' 'frontend:senac-www-front' 'database:senac-www-database' 'mobile:senac-www-mobile'; do
   part="${mapping%%:*}"
   repository="${mapping#*:}"
   target="$ROOT/$part"
@@ -15,7 +15,7 @@ for mapping in 'api:senac-www-api' 'backend:senac-www-back' 'frontend:senac-www-
     gh repo clone "$OWNER/$repository" "$target"
   fi
 done
-for required in api/package.json backend/package.json frontend/package.json database/prisma/schema.prisma docker/api.Dockerfile; do
+for required in api/package.json backend/package.json frontend/package.json database/prisma/schema.prisma mobile/package.json docker/api.Dockerfile; do
   test -f "$ROOT/$required" || { echo "Arquivo obrigatorio ausente: $required" >&2; exit 1; }
 done
 echo 'Componentes preparados. Configure .env e execute o instalador.'
