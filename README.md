@@ -1,3 +1,50 @@
-# senac-www-infra
+# SENAC WWW — Infraestrutura e integração
 
-Repositório independente do projeto SENAC WWW.
+Este repositório contém a configuração compartilhada (Docker Compose, Nginx, instaladores, scripts, documentação e testes) do projeto SENAC WWW. O código está dividido em cinco repositórios privados:
+
+| Módulo | Repositório | Pasta local |
+| --- | --- | --- |
+| API HTTP (Express) | [senac-www-api](https://github.com/Ricardo6814/senac-www-api) | `api/` |
+| Regras de negócio | [senac-www-back](https://github.com/Ricardo6814/senac-www-back) | `backend/` |
+| Interface web (React) | [senac-www-front](https://github.com/Ricardo6814/senac-www-front) | `frontend/` |
+| Schema e migrations (Prisma/PostgreSQL) | [senac-www-database](https://github.com/Ricardo6814/senac-www-database) | `database/` |
+| Docker e integração | [senac-www-infra](https://github.com/Ricardo6814/senac-www-infra) | raiz |
+
+## Clonagem no Windows
+
+Instale Git e GitHub CLI e execute `gh auth login` para autorizar acesso aos repositórios privados.
+
+```powershell
+gh repo clone Ricardo6814/senac-www-infra
+cd senac-www-infra
+powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap-repositorios.ps1
+```
+
+## Clonagem no Linux
+
+```bash
+gh repo clone Ricardo6814/senac-www-infra
+cd senac-www-infra
+bash scripts/bootstrap-repositorios.sh
+```
+
+Os scripts clonam automaticamente os quatro módulos no layout necessário para o Docker, sem sobrescrever pastas locais existentes.
+
+## Iniciar
+
+Antes de iniciar, confira `.env.example`, configure `.env` e use os instaladores:
+
+- Windows: `./instalar-windows.cmd`
+- Linux: `bash scripts/install.sh`
+
+Para validar o Compose após configurar o ambiente:
+
+```bash
+docker compose config --quiet
+```
+
+O build atual **ainda é integrado**: API e backend compartilham dependências e módulos TypeScript; os repositórios são independentes para versionamento, mas não são serviços totalmente desacoplados. O Docker Compose e o `package-lock.json` deste repositório exigem o checkout conjunto.
+
+O aplicativo mobile e os arquivos binários de evidência continuam no repositório original [senac-www](https://github.com/Ricardo6814/senac-www), pois nenhum destino mobile foi solicitado. Os documentos textuais e testes foram copiados para cá.
+
+**Atenção:** não execute `docker compose down -v` numa instalação com dados, não publique arquivos `.env` ou certificados e realize backup validado do PostgreSQL antes de migrar uma instalação em uso.
