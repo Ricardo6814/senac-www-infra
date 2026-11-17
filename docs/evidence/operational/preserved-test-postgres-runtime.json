@@ -1,0 +1,10 @@
+{
+  "sourceDigest": "postgres@sha256:665dc7b37ac52a17e298511414c21d23ffa4e6a6ef6225b3e5d59c7afb35e994",
+  "flattenedImage": "sha256:906c59265748ee816731c673bcc2a66dc13569f0a3c35ceb18e01b323cb41a99",
+  "tag": "senac-test-postgres:preserved",
+  "files": 10225,
+  "criticalFilesSha256": {
+    "usr/lib/postgresql/17/bin/postgres": "f7d05a9a444dc63d93f6b6e329d31eaebae809e85c8479b5072d8aff595303ed",
+    "usr/local/bin/docker-entrypoint.sh": "9c440299ae04a0a79d55b8bf03307036d890a40979d2fb698073c9050d4b20a5"
+  }
+}

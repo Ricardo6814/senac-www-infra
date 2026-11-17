@@ -1,0 +1,18 @@
+{
+  "tlsVerifiedWithPrivateTestCA": true,
+  "browserCertificateErrorsIgnored": false,
+  "login": true,
+  "secureCookie": true,
+  "httpOnly": true,
+  "sameSiteStrict": true,
+  "hsts": true,
+  "httpPortClosed": true,
+  "desktop": true,
+  "mobileNoOverflow": true,
+  "pdfDownload": true,
+  "reportFilterPreserved": true,
+  "browserPrintToPdf": true,
+  "logout": true,
+  "physicalPrinterTested": false,
+  "institutionalCertificateInstalled": false
+}

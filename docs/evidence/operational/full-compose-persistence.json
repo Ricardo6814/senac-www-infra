@@ -1,0 +1,57 @@
+{
+  "fourHealthyServices": true,
+  "postgresVersion": "17.12",
+  "seedIdempotentPreservesPassword": true,
+  "restoreTablesCompared": 21,
+  "restoreChecksumsIdentical": true,
+  "restartPersistence": true,
+  "automaticApiRestartAfterProcessExit": true,
+  "containerRecreationPersistence": true,
+  "restoredDatabasePreserved": true,
+  "onlyFrontendPublished": true,
+  "ports": {
+    "senac-operational-postgres-1": {
+      "5432/tcp": null
+    },
+    "senac-operational-api-1": {
+      "4000/tcp": null
+    },
+    "senac-operational-frontend-1": {
+      "8080/tcp": [
+        {
+          "HostIp": "0.0.0.0",
+          "HostPort": "3010"
+        },
+        {
+          "HostIp": "::",
+          "HostPort": "3010"
+        }
+      ]
+    },
+    "senac-operational-backup-1": {}
+  },
+  "backupTimezone": "2026-11-13T12:50:37-03:00",
+  "tables": {
+    "_prisma_migrations": "4:1ad3ddad87d9b4736558020507cb9202",
+    "academic_calendar": "0:7215ee9c7d9dc229d2921a40e899ec5f",
+    "audit_logs": "31:e8e13a12451a310c6ce98fc2a37e6c79",
+    "class_coordinators": "2:852fb6aef84b1578499692ad109a2458",
+    "class_curricular_units": "3:876c38b999ca04a231e805fd0e41b8d3",
+    "classes": "3:5f05c8b19982913557e93c911ce8f181",
+    "course_curricular_units": "3:4a179ae6fd3b8403ad9883bb43d1a616",
+    "courses": "3:39e783639b5dc7606e3870de8017bb0a",
+    "curricular_units": "3:1df74b24e85375a4b542dea275520698",
+    "instructor_availability": "17:07617e9a1d05c3750dd7379c2d70319a",
+    "instructor_qualifications": "3:bb220da0cd95850f679cfe30d3154fba",
+    "instructor_unavailability": "0:7215ee9c7d9dc229d2921a40e899ec5f",
+    "instructors": "3:d7ca072672f10d712ff4b347a5f6a80e",
+    "lesson_change_history": "2:ff005864307005a08300d94c16ba62b3",
+    "lesson_change_requests": "0:7215ee9c7d9dc229d2921a40e899ec5f",
+    "lessons": "4:beac4bca2a321bcbb495aa518467176f",
+    "notifications": "6:411fe0dd4e3c2f89853d9f794f031b39",
+    "roles": "3:3eca44eac525e3b29cc8a208b65a708e",
+    "rooms": "3:41f65e373061791909fb1831ad9e904e",
+    "system_settings": "1:25515af7cc7587f0c6a81afaf628c78a",
+    "users": "5:e6dfab9f191a69d02d65a41ba6b9b59a"
+  }
+}

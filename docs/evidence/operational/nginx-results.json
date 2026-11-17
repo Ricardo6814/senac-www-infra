@@ -1,0 +1,10 @@
+{
+  "productionFrontendImage": true,
+  "nginxContainer": true,
+  "spaFallback": true,
+  "apiProxy": true,
+  "loginThroughProxy": true,
+  "postgresRestored": true,
+  "apiOnHost": true,
+  "fullCompose": false
+}

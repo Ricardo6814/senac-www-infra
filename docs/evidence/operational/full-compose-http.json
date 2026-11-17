@@ -1,0 +1,18 @@
+{
+  "fourServices": true,
+  "allImages": true,
+  "productionMode": true,
+  "migrations": true,
+  "seed": true,
+  "login": true,
+  "nativeArgon2": true,
+  "prismaMusl": true,
+  "manualCatalogs": true,
+  "recurrenceCount": 2,
+  "totalMinutes": 200,
+  "draftPrivacy": true,
+  "publish": true,
+  "scope": true,
+  "replayRejected": true,
+  "pdf": true
+}

@@ -1,0 +1,6 @@
+{
+  "tls1_2": true,
+  "tls1_3": true,
+  "tls1_rejected": true,
+  "caAndHostnameVerified": true
+}
