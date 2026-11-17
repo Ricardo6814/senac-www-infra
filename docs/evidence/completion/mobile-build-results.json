@@ -1,0 +1,26 @@
+{
+  "platforms": [
+    "android",
+    "ios"
+  ],
+  "export": "Hermes JavaScript bundles",
+  "signedInstallers": false,
+  "physicalDeviceTests": false,
+  "files": [
+    {
+      "path": "metadata.json",
+      "bytes": 244,
+      "sha256": "1730b9cefd6bc8de8195d37e3a048606e6a1accc2e86018863241887d2998cc1"
+    },
+    {
+      "path": "_expo/static/js/android/index-b8ddd247fcee63d2a211225b2073a727.hbc",
+      "bytes": 1555902,
+      "sha256": "07cc0a2c07cb34510415428e96c95dfe626706ccd0d2746825c83503e14ef5d1"
+    },
+    {
+      "path": "_expo/static/js/ios/index-b4b8547821ecaba62a84079b9fc81a77.hbc",
+      "bytes": 1550720,
+      "sha256": "e9e085638b9d3af12abe48be553b0eaa75a12b475799bb041ca02f370c5793a1"
+    }
+  ]
+}

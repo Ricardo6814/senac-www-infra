@@ -1,0 +1,22 @@
+{
+  "passed": 16,
+  "scenarios": [
+    "diagnóstico não altera configuração ou serviços",
+    "instalação gera segredos, protege .env e verifica quatro serviços",
+    "atualização preserva credenciais e faz backup antes de subir",
+    "backup falho impede atualização e preserva .env original",
+    "existing-volume impede instalação sem gravar configuração",
+    "existing-container impede instalação sem gravar configuração",
+    "engine-failed impede instalação sem gravar configuração",
+    "invalid-config impede instalação sem gravar configuração",
+    "atualização exige .env original",
+    "origem LAN ajusta porta na instalação nova",
+    "origem com caminho é recusada",
+    "atualização recusa origem com porta divergente",
+    "HTTPS exige certificado e aplica override e cookie seguro",
+    "HTTPS sem certificados é recusado",
+    "conteúdo do .env nunca é executado como shell",
+    "push opcional ativa rede de saida sem alterar perfil padrao"
+  ],
+  "engine": "Bash/Python + Docker simulado"
+}

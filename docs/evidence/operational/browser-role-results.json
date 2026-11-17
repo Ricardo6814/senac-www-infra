@@ -1,0 +1,16 @@
+[
+  {
+    "role": "COORDINATOR",
+    "login": true,
+    "adminMenuHidden": true,
+    "adminApiForbidden": true,
+    "revokedSessionRedirect": true
+  },
+  {
+    "role": "INSTRUCTOR",
+    "login": true,
+    "adminMenuHidden": true,
+    "adminApiForbidden": true,
+    "revokedSessionRedirect": true
+  }
+]

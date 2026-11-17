@@ -1,0 +1,9 @@
+{
+  "backupFormat": "PGDMP",
+  "backupBytes": 3025145,
+  "authentication": true,
+  "concurrentOperationRejected": true,
+  "isolatedRecovery": true,
+  "restoredTables": 21,
+  "unsafeNamesRejected": true
+}

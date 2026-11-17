@@ -1,0 +1,15 @@
+{
+  "chromium": true,
+  "login": true,
+  "dashboard": true,
+  "calendar": true,
+  "reports": true,
+  "catalogs": true,
+  "recurrenceModal": true,
+  "mobileHorizontalOverflow": false,
+  "pageErrors": [],
+  "pdfDownload": true,
+  "pdfViewer": true,
+  "csvDownload": true,
+  "printingTested": false
+}

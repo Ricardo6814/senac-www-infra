@@ -1,0 +1,6 @@
+{
+  "dumpFailurePreservesPreviousBackup": true,
+  "temporaryFileRemovedOnFailure": true,
+  "retentionOnlyAfterSuccessfulBackup": true,
+  "invalidRetentionRefused": true
+}

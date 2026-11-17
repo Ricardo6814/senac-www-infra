@@ -1,0 +1,29 @@
+{
+  "scenarios": [
+    "Login e painel do coordenador",
+    "Mostrar/ocultar senha preserva o valor e não envia o formulário",
+    "Formulário recusa janela inválida sem gravação",
+    "Alterar parâmetros invalida a prévia",
+    "Prévia e publicação da busca pelo navegador",
+    "Teclado: foco contido no modal e fechamento por Escape",
+    "Seis relatórios novos: prévia, PDF, CSV e visualizador",
+    "Relatórios em celular sem rolagem horizontal da página",
+    "Instrutor: próxima aula destacada, mudanças e acesso aos detalhes",
+    "Instrutor vê aulas públicas, não acessa relatórios administrativos e sessão revogada redireciona",
+    "Exclusão nas sete listas: cancelar preserva, confirmar remove e atualiza a tabela",
+    "Exclusão bloqueada para turma com aulas e botão da própria conta desabilitado",
+    "Curso: cancelar descarta novas UCs; cadastrar/editar salva UCs e vínculos juntos",
+    "UCs: grupos por curso, filtro de curso e sem vínculo, sem overflow no celular",
+    "Importação: prévia não grava, confirmação cria UC com dados reais",
+    "Importação de laboratório: alerta de possível duplicidade e confirmação",
+    "Importação de turma: curso/sala por código, dias e horários",
+    "Auditoria: filtros de ação e eventos reais sem detalhes sensíveis",
+    "Backups: falha visível e controle manual desabilitado sem agente configurado",
+    "Planejamento incompleto explica janela incompatível e sugere ajustes",
+    "Planejamento: revisa várias UCs e confirma o saldo ordenado da turma",
+    "Calendário: arrastar pede motivo; cancelar preserva e confirmar registra histórico",
+    "Primeiro acesso não permite recriar administrador em instalação existente",
+    "Celular: menu recolhível, navegação e cartões responsivos"
+  ],
+  "pageErrors": []
+}

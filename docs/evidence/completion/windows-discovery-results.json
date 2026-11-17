@@ -1,0 +1,16 @@
+{
+  "passed": 10,
+  "scenarios": [
+    "descoberta em pasta personalizada sem PATH",
+    "Desktop localizado na instalacao correspondente ao CLI",
+    "caminho explicito preserva espacos",
+    "Docker ausente retorna resultado vazio",
+    "Desktop ausente nao inventa caminho",
+    "registro e ProgramFiles fornecem locais para descoberta",
+    "WinGet ausente fornece instalacao alternativa",
+    "instalacao opcional usa pacote Docker.DockerDesktop da fonte winget",
+    "pedido de reinicio encerra antes da configuracao do projeto",
+    "falha do WinGet interrompe com orientacao"
+  ],
+  "engine": "PowerShell, arquivos temporarios e descoberta simulada"
+}

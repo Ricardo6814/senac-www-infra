@@ -1,0 +1,32 @@
+{
+  "backupScript": true,
+  "backup": "/backups/senac-20261113-103126.dump",
+  "restoredDatabase": "senac_recovery_ae9e26c7",
+  "tablesCompared": 21,
+  "rowsAndChecksumsIdentical": true,
+  "restartPersistence": true,
+  "sourceDatabasePreserved": true,
+  "tables": {
+    "_prisma_migrations": "4:3b2a51ac690533dcc3e3b6c89427fa9d",
+    "academic_calendar": "0:7215ee9c7d9dc229d2921a40e899ec5f",
+    "audit_logs": "1329:02f989eb7dab2abc955b186802db2a1f",
+    "class_coordinators": "154:ff4567e639e247cd45e9010682f0f4ae",
+    "class_curricular_units": "1800:cf68689534d900deab71fc6e3ae25f92",
+    "classes": "1146:c35939342de9bb4a8802d2d0d0682f38",
+    "course_curricular_units": "883:953d1b182680c88d9af53eb845cdea68",
+    "courses": "815:9c054cdf7ca77959b58dccea9ea55a34",
+    "curricular_units": "1129:743524e367bd71d3159e972c4760fc59",
+    "instructor_availability": "4198:ff7d1e58bccae328e2ba6a339472729d",
+    "instructor_qualifications": "885:0263234c411bc7172477adda5bdcae12",
+    "instructor_unavailability": "101:bf9f58bda4077f11831f87fe75eb8037",
+    "instructors": "1081:96dc0deff33d2aabb6fee3fb0b561100",
+    "lesson_change_history": "12128:534c52169d8d7c426d8aa0ed866fa9f3",
+    "lesson_change_requests": "44:7e10fbc8923478feec67487f29a467e8",
+    "lessons": "998:329b215149f118a68dcec2f885881375",
+    "notifications": "2318:a9f0b488337d1aad180f6d41ee165cee",
+    "roles": "3:223cfe0241856ecca4c00562af0aaf35",
+    "rooms": "1260:49f9e27c98173ebb7b2e5e68f8e624f8",
+    "system_settings": "1:d53c980b8dbb11f56980bb229abafe21",
+    "users": "462:10479a8cb67cdb09c8c6607c5284139f"
+  }
+}

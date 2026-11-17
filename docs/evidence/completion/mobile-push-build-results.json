@@ -1,0 +1,27 @@
+{
+  "platforms": [
+    "android",
+    "ios"
+  ],
+  "export": "Hermes JavaScript bundles with expo-notifications",
+  "signedInstallers": false,
+  "physicalDeviceTests": false,
+  "realPushGatewayTests": false,
+  "files": [
+    {
+      "path": "metadata.json",
+      "bytes": 244,
+      "sha256": "e919b50891605a556e0f3965d50c6dee120e57dfaf3a8af4a2b489d31dbc93f9"
+    },
+    {
+      "path": "_expo/static/js/android/index-397cfa45648f83617415e08a4801ce41.hbc",
+      "bytes": 1682247,
+      "sha256": "e76fbceee1f228873023ecce8c61037ac9970a8f7f81deac5feaad78cfc591c0"
+    },
+    {
+      "path": "_expo/static/js/ios/index-5f90b843b180fe012439988a94637539.hbc",
+      "bytes": 1671963,
+      "sha256": "34787a148a5dc3523353819f05c17f9c0bc844df479c9e520e6759dcfe6b8ba5"
+    }
+  ]
+}
