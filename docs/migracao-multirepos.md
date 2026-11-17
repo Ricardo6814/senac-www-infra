@@ -1,4 +1,4 @@
-# Migração do SENAC WWW para cinco repositórios
+# Migração do SENAC WWW para seis repositórios
 
 Concluída a cópia do snapshot de código da branch `main` do repositório `Ricardo6814/senac-www` para:
 
@@ -6,6 +6,7 @@ Concluída a cópia do snapshot de código da branch `main` do repositório `Ric
 - `senac-www-back` ← `backend/`
 - `senac-www-front` ← `frontend/`
 - `senac-www-database` ← `database/`
+- `senac-www-mobile` ← `mobile/` (Expo/React Native, incluindo ícone e lockfile)
 - `senac-www-infra` ← Docker, scripts, raiz de integração, documentação textual e testes
 
 O repositório de origem permanece inalterado. Os arquivos foram copiados como snapshots com novos commits; o histórico antigo de cada pasta permanece disponível no repositório de origem, não foi transplantado para o destino.
@@ -28,7 +29,7 @@ cd senac-www-infra
 bash scripts/bootstrap-repositorios.sh
 ```
 
-O bootstrap monta as pastas `api/`, `backend/`, `frontend/` e `database/` como clones Git independentes. O código mobile e os artefatos binários de evidência ficam preservados apenas no original, não incluídos nesta separação.
+O bootstrap monta as pastas `api/`, `backend/`, `frontend/` e `database/` como clones Git independentes. O código mobile foi copiado para `senac-www-mobile`, incluindo o ícone original e o lockfile. Os artefatos binários de evidência permanecem somente no repositório original.
 
 ## Dependências e validação
 
