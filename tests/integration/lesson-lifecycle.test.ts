@@ -59,7 +59,7 @@ async function pending(g:Graph,lessonId:string){const response=await post(`lesso
 beforeAll(async()=>{
  hash=await argon2.hash(password,{type:argon2.argon2id});
  app=(await import('../../api/src/app')).app;
- [admin,coordinator,outsider,instructorUser,otherInstructorUser]=await Promise.all(['ADMIN','COORDINATOR','COORDINATOR','INSTRUCTOR','INSTRUCTOR'].map(role=>account(role as RoleCode)));
+ [admin,coordinator,outsider,instructorUser,otherInstructorUser]=await (async()=>{const accounts:User[]=[];for(const role of ['ADMIN','COORDINATOR','COORDINATOR','INSTRUCTOR','INSTRUCTOR'] as RoleCode[])accounts.push(await account(role));return accounts as [User,User,User,User,User];})();
  [adminCookie,coordinatorCookie,outsiderCookie,instructorCookie,otherInstructorCookie]=await Promise.all([admin,coordinator,outsider,instructorUser,otherInstructorUser].map(login));
  initialHourMinutes=(await db.systemSettings.findUnique({where:{id:1}}))?.lessonHourMinutes??60;
 });
