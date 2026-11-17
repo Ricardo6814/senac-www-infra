@@ -46,6 +46,6 @@ docker compose config --quiet
 
 O build atual **ainda é integrado**: API e backend compartilham dependências e módulos TypeScript; os repositórios são independentes para versionamento, mas não são serviços totalmente desacoplados. O Docker Compose e o `package-lock.json` deste repositório exigem o checkout conjunto.
 
-Os arquivos binários de evidência continuam no repositório original [senac-www](https://github.com/Ricardo6814/senac-www), pois nenhum destino mobile foi solicitado. Os documentos textuais e testes foram copiados para cá.
+O aplicativo mobile tem repositório independente e é clonado em `mobile/` para facilitar o desenvolvimento integrado. Ele usa Expo/React Native e seu próprio `package-lock.json`, mas não é um serviço do Docker Compose. Os arquivos binários de evidência continuam preservados no repositório original [senac-www](https://github.com/Ricardo6814/senac-www). Os documentos textuais e testes foram copiados para a infraestrutura.
 
 **Atenção:** não execute `docker compose down -v` numa instalação com dados, não publique arquivos `.env` ou certificados e realize backup validado do PostgreSQL antes de migrar uma instalação em uso.
