@@ -53,3 +53,6 @@ O aplicativo mobile tem repositório independente e é clonado em `mobile/` para
 ## Atualizar todos os clones
 
 A correção de carga horária (padrão de 1 h, edição e exclusão de vínculos) está distribuída pelos módulos. **Atualize a infraestrutura e os cinco clones antes de reconstruir os serviços.** O bootstrap preserva clones existentes e não executa pull neles. Veja [comandos e compatibilidade](docs/atualizacao-modulos.md) e [uso da carga horária](docs/workload-edit.md).
+## Teste completo de cadastros
+
+O comando `npm run test:registration` verifica o primeiro acesso, contas, UCs/curso, instrutor, salas, turma, disponibilidade, aulas e carga horária pelos formulários reais, em banco temporário separado. Veja [o relatório de 32 cenários](docs/registration-validation.md) antes de executar.

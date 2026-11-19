@@ -158,3 +158,6 @@ O teste de navegador cobre foco do instrutor e detalhes, aviso de duplicidade na
 ## Correção de carga horária
 
 Integrações de `lesson-lifecycle.test.ts` cobrem edição/exclusão de vínculos, escopo, concorrência, limites acadêmicos, preservação de aulas e de outros vínculos legados, confirmação e recuperação da equivalência. Execute com `academic.test.ts` e `deletion.test.ts` para conferir o validador compartilhado. O teste de navegador acrescenta os fluxos descritos em [carga horária](workload-edit.md).
+## Cadastro completo pelo navegador
+
+`npm run test:registration` parte de uma instalação vazia e cria os registros de negócio pelos formulários, sem seed de cadastros. Requer conexão de controle exclusiva `senac_www_test`, privilégios para banco temporário, build atualizado e Chromium. Confira [cenários, resultado e limitações](registration-validation.md).

@@ -1,0 +1,110 @@
+{
+  "status": "passed",
+  "businessDataCreatedThroughBrowser": true,
+  "scenarios": [
+    "Primeiro administrador criado pela interface em instalação vazia",
+    "Login real do administrador com a conta recém-cadastrada",
+    "Usuário vazio recusado sem gravação",
+    "Contas de coordenador e instrutor cadastradas pela interface",
+    "E-mail de usuário duplicado recusado sem criar segunda conta",
+    "UC: valida carga zero e cadastra 20 h como 1.200 minutos",
+    "Código de UC duplicado recusado sem diferença de caixa",
+    "Curso: soma das UCs acima da carga é recusada sem salvar curso/UC parcial",
+    "Curso de 26 h cadastrado com UC existente e nova UC de 6 h no mesmo formulário",
+    "Instrutor: e-mail inválido recusado; cadastro válido com duas habilitações e conta vinculada",
+    "Sala: capacidade inválida recusada e recursos gravados corretamente",
+    "Laboratório cadastrado como tipo distinto de sala",
+    "Turma criada com sala, coordenador e duas UCs: 20 h e 6 h, sem padrão incorreto de 1 h",
+    "Disponibilidade: sobreposição recusada e sete dias de disponibilidade cadastrados",
+    "Carga: limite da UC respeitado e edição em 18 h 30 min grava 1.110 minutos",
+    "Aula cadastrada como rascunho pela interface",
+    "Instrutor vinculado não visualiza o rascunho administrativo",
+    "Publicação torna a aula visível na agenda do instrutor",
+    "Aula duplicada é recusada por conflito sem segunda gravação",
+    "Reagendamento pela interface preserva o histórico",
+    "Instrutor solicita alteração sem modificar a aula antes da decisão",
+    "Coordenador aprova pedido e reagendamento ocorre atomicamente",
+    "Indisponibilidade cadastrada pelo instrutor e aprovada pelo coordenador",
+    "Aula passada registrada como realizada pela interface",
+    "Cancelamento libera a carga planejada e preserva a aula e seu histórico",
+    "Carga final confere: prevista 18,5 h, planejada/realizada 1 h e cancelada 2 h",
+    "Excluir vínculo sem aulas exige confirmação e preserva UC/curso/turma",
+    "Exclusão de turma, curso, UC, instrutor e sala com vínculos é bloqueada sem apagar dados",
+    "Cadastro sem vínculo pode ser excluído e cancelar preserva o registro",
+    "Instrutor só consulta; coordenador sem turma não recebe registros alheios",
+    "Relatório dos cadastros criados gera prévia, PDF e CSV válidos",
+    "Carga dos registros recém-criados funciona em desktop e celular sem overflow"
+  ],
+  "pageErrors": [],
+  "serverErrors": [],
+  "httpDenials": [
+    {
+      "method": "POST",
+      "path": "/api/v1/users",
+      "status": 409
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/curricular-units",
+      "status": 409
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/workload/22d2e7a2-9885-48c4-8885-97a2edd67b31",
+      "status": 422
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/lessons",
+      "status": 409
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/classes/e9c17a15-7899-4a3d-b526-ee2b8c5b81f9",
+      "status": 409
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/courses/cf0dc7a5-9084-42c9-8bb3-53c98f556901",
+      "status": 409
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/curricular-units/522e158c-593c-4f6f-b25c-9e80583db32b",
+      "status": 409
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/instructors/25d36c0d-1139-45bb-8579-086942da143e",
+      "status": 409
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/rooms/5132177b-dd04-4f62-8a93-bee4719613a3",
+      "status": 409
+    }
+  ],
+  "snapshots": {
+    "users": 4,
+    "units": 2,
+    "courses": 1,
+    "instructors": 1,
+    "rooms": 2,
+    "classes": 1,
+    "lessons": 2,
+    "lessonHistory": 5
+  },
+  "databaseRemoved": true,
+  "executedAt": "2026-11-19T12:44:59.108242-03:00",
+  "scope": "Browser UI with compiled API, Vite frontend and isolated PostgreSQL; no business-data fixtures",
+  "sourceCommits": {
+    "infra": "4109b7670c91bb50668edf5b4c6cb51f4f88cd0b",
+    "front": "d4a3728b7f20832c56caa20cb9f92d3d2575424f",
+    "api": "8738c84704d487338264102968ab29b04a27404c",
+    "back": "e98a4e81f76c1dfe4a5fa1792994d3bef81825e7",
+    "database": "6a496d517dd73022e758e4ce25269d9e85f507fa"
+  },
+  "productionDataModified": false,
+  "nativeAppTested": false,
+  "testHarnessCorrection": "The initial assertion omitted the publication audit entry; history counts corrected, no application behavior changed."
+}
