@@ -1,0 +1,10 @@
+{
+  "executedAt": "2026-11-18T22:17:12.108285-03:00",
+  "unitTests": 162,
+  "targetedIntegrationTests": 78,
+  "browserScenarios": 30,
+  "typecheck": true,
+  "build": true,
+  "newMigrationRequired": false,
+  "productionDeployment": false
+}

@@ -71,6 +71,8 @@ Cancelar exige motivo, mantém a aula como cancelada e libera recursos/carga pla
 Instrutor: Solicitar alteração propõe data/horário futuros para sua aula publicada. A proposta não muda a agenda imediatamente. Em Alterações de aulas, consulte o andamento. Administrador/coordenador autorizado compara atual/proposto e aprova ou rejeita. Se a aula mudou, a proposta deve ser rejeitada e uma nova pode ser apresentada; conflitos de agenda mantêm a proposta pendente sem reagendar.
 
 ## Carga horária
+Para corrigir a carga prevista, use **Editar** na linha da UC e informe horas e minutos. **Excluir** remove somente vínculos sem aulas, com confirmação. **Ver aulas** abre o calendário filtrado para revisar os lançamentos. Essas ações de escrita são exclusivas da administração e da coordenação autorizada; veja [regras e correção do padrão de 1 h](workload-edit.md).
+
 O painel mostra valores reais do PostgreSQL por turma, UC e instrutor. Planejadas incluem rascunhos, publicadas e realizadas; publicadas incluem publicadas/realizadas; realizadas contam apenas confirmações de aula ministrada. Canceladas ficam separadas. Restantes são previstas menos realizadas; não alocadas são previstas menos planejadas. Instrutores não veem os rascunhos nesses números.
 
 As colunas apresentam horas de relógio e a conversão em horas-aula. Somente administrador configura minutos por hora-aula (1–120). A configuração não altera os horários reais nem o histórico. Consulte [rescheduling.md](rescheduling.md).

@@ -1,0 +1,38 @@
+{
+  "sourceRepository": "Ricardo6814/senac-www",
+  "sourceMergeCommit": "26fb365d558522972807d898c7fc5069924dc8e8",
+  "infrastructureBaseCommit": "4b483fda660bb6d7911eef3e944530ef75d80414",
+  "modules": {
+    "api": {
+      "commit": "8738c84704d487338264102968ab29b04a27404c",
+      "changes": "workload correction"
+    },
+    "back": {
+      "commit": "e98a4e81f76c1dfe4a5fa1792994d3bef81825e7",
+      "changes": "workload correction"
+    },
+    "front": {
+      "commit": "d4a3728b7f20832c56caa20cb9f92d3d2575424f",
+      "changes": "workload correction"
+    },
+    "database": {
+      "commit": "6a496d517dd73022e758e4ce25269d9e85f507fa",
+      "changes": "compatibility documentation"
+    },
+    "mobile": {
+      "commit": "ab020b598047d9ee5caa84f9afd0ff675cefdcec",
+      "changes": "compatibility documentation"
+    }
+  },
+  "unitTests": 162,
+  "targetedIntegrationTests": 78,
+  "browserScenarios": 30,
+  "browserPageErrors": [],
+  "typecheck": true,
+  "build": true,
+  "mobileTypecheck": true,
+  "composeConfiguration": true,
+  "newMigrationRequired": false,
+  "existingDependenciesReused": true,
+  "productionDeployment": false
+}
