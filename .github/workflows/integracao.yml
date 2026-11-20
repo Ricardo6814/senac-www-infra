@@ -67,7 +67,16 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run test:integration
-      - run: npx playwright install --with-deps chromium
+      - name: Preparar navegador para os testes
+        timeout-minutes: 5
+        run: |
+          for candidate in google-chrome google-chrome-stable chromium chromium-browser; do
+            if browser_path="$(command -v "$candidate")" && "$browser_path" --version; then
+              echo "CHROMIUM_PATH=$browser_path" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          npx playwright install --with-deps chromium
       - run: npm run test:registration
       - run: npm run test:browser
       - name: Validar Compose
