@@ -8,10 +8,10 @@
   },
   "backend": {
     "repository": "Ricardo6814/senac-www-back",
-    "revision": "4e9bf5f7d7b95c3bfc6a3ea673c59378279780c2",
+    "revision": "98ae7353ade24dbead23d355ead0c4b2b9a80ecc",
     "file": "backend.tar.gz",
-    "sha256": "0385942763247812903001a24b56880f77d6f6c8236da3fc79a28fe418b9733a",
-    "bytes": 71451
+    "sha256": "416440f19eebce7e58e2556dfe06c4156f7cdf653f017ef73dfb164cad99859b",
+    "bytes": 71462
   },
   "api": {
     "repository": "Ricardo6814/senac-www-api",

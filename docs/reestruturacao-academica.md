@@ -76,3 +76,9 @@ Para desenvolvimento com recarga automática, use o arquivo **separado**: config
 ## Finalização das permissões GitHub
 
 O plano revisável está em `python3 scripts/configurar-github.py`. O proprietário, depois de autenticar o GitHub CLI com permissões de criação de repositórios e Administração, pode executar `python3 scripts/configurar-github.py --apply`. O script cria docs como privado, exporta apenas o histórico de `docs`, cria `dev` quando ausente e exige PR na `main`, proibindo force push e exclusão. Não remove branches nem sobrescreve históricos. O secret `SENAC_REPOS_TOKEN` é opcional: sem ele, a CI restaura os snapshots verificados no próprio repositório privado. Não use tokens ou senhas deste chat.
+
+## Atualização de clones já existentes
+
+O bootstrap preserva diretórios existentes. Para selecionar o conjunto de revisões do manifesto, use `python3 scripts/aplicar-manifesto.py` e revise o plano. `--apply` obtém todas as revisões antes de trocar checkouts e recusa qualquer clone com alterações locais ou origem divergente. Não apaga branches nem altera o banco; guarda o estado anterior em arquivo local ignorado pelo Git e restaura os checkouts já trocados caso uma seleção falhe. Depois execute o instalador em modo de atualização, que faz o backup obrigatório antes de recriar os serviços.
+
+Os testes de PDF também exigem `pdftotext` (pacote `poppler-utils`) e PyMuPDF; a CI instala esses validadores e as dependências do Expo antes de rodar as suítes. A preferência de tema inicial e sua persistência são verificadas em navegador real. A CI de runtime usa banco e volume novos, verifica 120 aulas de três horas, backup com download e restauração isolada e recria os containers sem remover o volume para conferir a persistência.

@@ -9,10 +9,12 @@ parser.add_argument('--repos-dir',type=Path,default=root)
 args=parser.parse_args()
 manifest=json.loads((root/'integration-manifest.json').read_text())['modules']
 folder=root/'ci/sources';index_path=folder/'manifest.json'
+for module,meta in manifest.items():
+ if not re.fullmatch('[a-z-]+',module) or not re.fullmatch('[0-9a-f]{40}',meta['revision']):raise ValueError('Manifesto inválido.')
 def validate(members):
  for member in members:
   path=PurePosixPath(member.name)
-  if path.is_absolute() or '..' in path.parts or member.issym() or member.islnk() or not(member.isfile() or member.isdir()):raise ValueError('Entrada insegura no snapshot: '+member.name)
+  if '\\' in member.name or path.is_absolute() or '..' in path.parts or member.issym() or member.islnk() or not(member.isfile() or member.isdir()):raise ValueError('Entrada insegura no snapshot: '+member.name)
   if any(part=='.git' or part=='.env' or (part.startswith('.env.') and part!='.env.example') for part in path.parts) or path.suffix in ['.key','.pem','.p12','.pfx','.jks','.keystore','.dump']:raise ValueError('Arquivo local ou de credencial não permitido: '+member.name)
 if args.operation=='create':
  folder.mkdir(parents=True,exist_ok=True);index={}

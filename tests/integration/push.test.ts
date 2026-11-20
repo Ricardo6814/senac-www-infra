@@ -76,7 +76,7 @@ describe('Notificações nativas opt-in',()=>{
  });
  it('limite temporário do provedor mantém a entrega para nova tentativa',async()=>{
   const s=await setup(),n=await notice(s.user.id),fetcher=vi.fn<typeof fetch>().mockResolvedValue(gateway([{status:'error',details:{error:'MessageRateExceeded'}}]));
-  await new PushDispatcher(db,'',fetcher).tick();expect(await db.pushDelivery.findUniqueOrThrow({where:{notificationId_deviceId:{notificationId:n.id,deviceId:s.device.id}}})).toMatchObject({state:'PENDING',attempts:1,errorCode:'RATE_LIMIT'});
+  const worker=new PushDispatcher(db,'',fetcher);await worker.tick();const delivery=await db.pushDelivery.findUniqueOrThrow({where:{notificationId_deviceId:{notificationId:n.id,deviceId:s.device.id}}});expect(delivery).toMatchObject({state:'PENDING',attempts:1,errorCode:'RATE_LIMIT'});expect(delivery.nextAttemptAt.getTime()).toBeGreaterThan(Date.now());await worker.tick();expect(fetcher).toHaveBeenCalledTimes(1);
   expect((await db.pushDevice.findUniqueOrThrow({where:{id:s.device.id}})).enabled).toBe(true);
  });
  it('troca de conta no aparelho não entrega avisos do usuário anterior',async()=>{
