@@ -8,7 +8,7 @@ A aplicação já tinha serviços de domínio, autenticação, permissões por p
 
 | Frente | Uso concreto |
 | --- | --- |
-| Rascunhos | Cursos (incluindo novas UCs, instrutores e turmas), turmas, instrutores, UCs, salas, nova aula e sequência: retomar ou descartar; sincronização privada com revisão concorrente; cópia local AES-GCM. App: formulário de indisponibilidade e alteração de aula protegido pelo SecureStore. |
+| Rascunhos | Cursos (incluindo novas UCs, instrutores e turmas), turmas, instrutores, UCs, salas, nova aula e sequência: retomar ou descartar; sincronização privada com revisão concorrente; cópia local AES-GCM. App: formulário de indisponibilidade separado por instrutor e alteração de aula separado por aula, protegido pelo SecureStore. |
 | Cadastro no contexto | Mantidos os fluxos atômicos de curso com UCs/docentes/turmas e turma com UCs/docentes. Adicionado cadastro de sala em diálogo próprio sem fechar a turma. Criar uma sala é uma confirmação independente: cancelar a turma não exclui essa sala. |
 | Central da turma | Clique no nome da turma. Resumo, UCs/instrutores, horários, salas, pendências e histórico. Edição no contexto, calendário filtrado e visualização das UCs ainda sem vínculo. |
 | Modelos e duplicação | Salve um modelo na central ou duplique a estrutura. Código/matrícula e datas precisam ser informados novamente. Não copia aulas, solicitações, auditoria, coordenadores ou dados pessoais de instrutores. Responsáveis e sala são revistos no novo cadastro. |
@@ -38,7 +38,7 @@ A cópia local web é cifrada com AES-GCM, nonce aleatório e associação ao us
 
 Se aparecer um rascunho anterior, escolha **Continuar rascunho** ou **Descartar rascunho** antes de iniciar outro preenchimento protegido. Uma revisão alterada em outra janela recebe 409; não há sobrescrita silenciosa. Se a proteção não puder iniciar, a tela informa o erro: mantenha o formulário aberto. Não há fila de gravações acadêmicas offline.
 
-No app, o armazenamento local usa SecureStore, separado por usuário/unidade/formulário e conferido pelo endereço do servidor; não sincroniza rascunhos entre aparelhos. Retomar exige confirmação. As notificações nativas continuam desabilitadas no Expo Go, preservando os avisos internos.
+No app, o armazenamento local usa SecureStore, separado por usuário/unidade/formulário/instrutor ou aula e conferido pelo endereço do servidor; não sincroniza rascunhos entre aparelhos. Retomar exige confirmação. As notificações nativas continuam desabilitadas no Expo Go, preservando os avisos internos.
 
 ## Concorrência e medições
 
