@@ -47,3 +47,6 @@ database/
 # Configurações locais de ferramentas
 .npmrc
 .venv/
+
+# O aplicativo móvel também é um clone Git independente
+mobile/
