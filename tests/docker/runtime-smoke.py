@@ -22,6 +22,9 @@ def ready():
   time.sleep(1)
  raise AssertionError('API não ficou pronta pelo Nginx.')
 def verify(state):
+ if state.get('inlineClassId'):
+  inline=call('GET','/classes/'+state['inlineClassId'])['item'];assert len(inline['units'])==2 and len({row['instructorId'] for row in inline['units']})==1 and sorted(row['workloadMinutes'] for row in inline['units'])==[90,210]
+  passed('Instrutor e UCs criados dentro da turma preservados após a inicialização')
  if state.get('setupClassIds'):
   for class_id in state['setupClassIds']:
    group=call('GET','/classes/'+class_id)['item'];assert group['courseId']==state['setupCourseId'] and group['units'][0]['workloadMinutes']==210
@@ -58,6 +61,9 @@ else:
  assert len(package['setupResult']['instructorIds'])==1 and len(package['setupResult']['classIds'])==2
  qualified=call('GET','/instructors/'+package['setupResult']['instructorIds'][0])['item'];assert qualified['qualifiedUnitIds']==[package['units'][0]['curricularUnitId']]
  passed('Cadastro único do curso persiste UC, docente, habilitação e duas turmas com matrículas distintas')
+ inline_group=call('POST','/classes',{'code':'DOC-T-'+tag,'name':'Turma com instrutor novo '+tag,'courseId':course['id'],'startDate':'2095-01-01','endDate':'2095-12-31','shift':'Matutino','weekdays':[1,3],'defaultStartMinute':435,'defaultEndMinute':645,'newInstructors':[{'key':'draft','name':'Instrutor na turma '+tag,'email':'turma-'+tag+'@example.invalid','expertise':'Informática'}],'newInstructorAssignments':[{'curricularUnitId':unit_id,'newInstructorKey':'draft','workloadMinutes':90,'qualifyInstructor':True}],'newUnits':[{'code':'DOC-UC-'+tag,'name':'UC na turma '+tag,'workloadMinutes':210,'newInstructorKey':'draft','qualifyInstructor':True}]},201)['item']
+ assert len(inline_group['units'])==2 and len({row['instructorId'] for row in inline_group['units']})==1
+ passed('Tela de turmas pode persistir novo instrutor com UC existente e nova UC na mesma transação HTTP')
  call('POST','/curricular-units',{'code':'D-'+tag,'name':'  UC   RUNTIME '+tag.upper()+'  ','workloadMinutes':21600},409)
  passed('UC equivalente recusada por caixa e espaços sem duplicar cadastro')
  call('PUT','/instructors/'+instructor['id']+'/availability',{'periods':[{'weekday':day,'startMinute':0,'endMinute':1440} for day in range(7)]})
@@ -75,7 +81,7 @@ else:
  preserved=call('GET','/classes/'+group['id'])['item'];assert preserved['defaultStartMinute']==1140
  call('POST','/lessons',{'assignmentId':assignment['id'],'roomId':room['id'],'startsAt':preview['occurrences'][0]['startsAt'],'endsAt':preview['occurrences'][0]['endsAt'],'status':'DRAFT'},409)
  passed('Conflito e alteração de janela incompatível recusados com dados preservados')
- state={'classId':group['id'],'assignmentId':assignment['id'],'curricularUnitId':unit_id,'setupCourseId':package['id'],'setupClassIds':package['setupResult']['classIds']};state_path.write_text(json.dumps(state))
+ state={'classId':group['id'],'assignmentId':assignment['id'],'curricularUnitId':unit_id,'setupCourseId':package['id'],'setupClassIds':package['setupResult']['classIds'],'inlineClassId':inline_group['id']};state_path.write_text(json.dumps(state))
  verify(state)
  native=urllib.request.build_opener();token=call('POST','/auth/mobile/login',{'email':tag+'@example.invalid','password':'Runtime-test-only-2026!'},opener=native)['token']
  auth={'Authorization':'Bearer '+token}
