@@ -10,7 +10,7 @@ async function account(code:RoleCode){const role=await db.role.upsert({where:{co
 async function login(u:User){const r=await request(app).post('/api/v1/auth/login').set('Origin',origin).send({email:u.email,password});expect(r.status).toBe(200);return (r.headers['set-cookie'] as unknown as string[]).find(c=>c.startsWith('senac_session='))!.split(';')[0];}
 function post(body:object,cookie=adminCookie){return request(app).post('/api/v1/courses').set('Origin',origin).set('Cookie',cookie).send(body);}
 function patch(id:string,body:object,cookie=adminCookie){return request(app).patch('/api/v1/courses/'+id).set('Origin',origin).set('Cookie',cookie).send(body);}
-function newUnit(extra:object={}){return{code:randomUUID(),name:'UC fictícia integrada',workloadMinutes:60,executionOrder:1,...extra};}
+function newUnit(extra:object={}){return{code:randomUUID(),name:'UC fictícia integrada '+randomUUID(),workloadMinutes:60,executionOrder:1,...extra};}
 function course(extra:object={}){return{code:randomUUID(),name:'Curso fictício integrado',modality:'Presencial',workloadMinutes:600,...extra};}
 function list(query:object){return request(app).get('/api/v1/curricular-units').set('Cookie',adminCookie).query(query);}
 beforeAll(async()=>{hash=await argon2.hash(password);app=(await import('../../api/src/app')).app;const instructor=await account('INSTRUCTOR');admin=await account('ADMIN');coordinator=await account('COORDINATOR');[adminCookie,coordinatorCookie,instructorCookie]=await Promise.all([admin,coordinator,instructor].map(login));});

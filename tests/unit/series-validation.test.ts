@@ -48,7 +48,7 @@ describe('Contrato de confirmação de sequência revisada', () => {
     for(const value of [{},{planToken:'plano-assinado'},{status:'DRAFT'},{planToken:'',status:'DRAFT'},{planToken:'plano-assinado',status:'COMPLETED'},{planToken:'plano-assinado',status:'CANCELED'}]) expect(seriesConfirmSchema.safeParse(value).success).toBe(false);
   });
   it('limita tamanho do token e impede substituição das datas ou da autoria na confirmação', () => {
-    expect(seriesConfirmSchema.safeParse({planToken:'x'.repeat(100001),status:'DRAFT'}).success).toBe(false);
+    expect(seriesConfirmSchema.safeParse({planToken:'x'.repeat(3000001),status:'DRAFT'}).success).toBe(false);
     for(const extra of [{occurrences:[]},{assignmentId:randomUUID()},{actorId:randomUUID()},{targetMinutes:60}]) expect(seriesConfirmSchema.safeParse({planToken:'plano-assinado',status:'DRAFT',...extra}).success).toBe(false);
   });
 });

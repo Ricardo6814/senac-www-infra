@@ -20,6 +20,15 @@ foreach ($module in $modules) {
     } else {
         & gh repo clone "$Owner/$($module.Repo)" "$path"
         if ($LASTEXITCODE -ne 0) { throw "Falha ao clonar $($module.Repo)" }
+        $manifestPath = Join-Path $Root 'integration-manifest.json'
+        if (Test-Path $manifestPath) {
+            $manifest = Get-Content -Raw $manifestPath | ConvertFrom-Json
+            $revision = $manifest.modules.($module.Folder).revision
+            & git -C $path fetch origin $revision
+            if ($LASTEXITCODE -ne 0) { throw 'Falha ao obter a revisão integrada.' }
+            & git -C $path checkout --detach $revision
+            if ($LASTEXITCODE -ne 0) { throw 'Falha ao selecionar a revisão integrada.' }
+        }
     }
 }
 foreach ($required in @('api/package.json','backend/package.json','frontend/package.json','database/prisma/schema.prisma','mobile/package.json','docker/api.Dockerfile')) {
