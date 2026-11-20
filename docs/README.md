@@ -15,3 +15,4 @@ Esta pasta é mantida na infraestrutura durante a migração para `senac-www-doc
 - [Curso com UCs, instrutores e várias turmas](curso-instrutores-turmas.md)
 - [Atualizar a instalação original sem migrar o banco](entrega-repositorio-original.md)
 - [Turma com UCs e novos instrutores na própria tela](turma-ucs-instrutores.md)
+- [Sessão incompleta no Expo Go: correção e atualização](mobile-session-validation.md)
