@@ -1,3 +1,5 @@
+> A instalação integrada original `senac-www` também recebe as melhorias. Para atualizar esse clone, siga [entrega-repositorio-original.md](entrega-repositorio-original.md); os comandos de bootstrap abaixo são da alternativa com repositórios separados.
+
 # Reestruturação acadêmica
 
 ## Diagnóstico e escopo
@@ -12,9 +14,9 @@ A instalação já usa seis repositórios Git reais. API e backend são um proce
 | Prisma/PostgreSQL | senac-www-database | senac-www-database |
 | Compose, Nginx, scripts e testes integrados | senac-www-infra | senac-www-infrastructure |
 | Aplicativo Expo real | senac-www-mobile | senac-www-mobile |
-| Documentação | criação de senac-www-docs pendente de permissão GitHub | senac-www-docs |
+| Documentação | senac-www-docs (publicado) | senac-www-docs |
 
-Os nomes existentes são mantidos para preservar instalações e históricos. Não se excluem branches nem se reescrevem commits. A documentação continua em `infra/docs` até a criação autorizada do sétimo repositório; manter esses arquivos evita quebrar links durante a migração. `main` é estável; alterações seguem por PR para `dev`, depois por PR para `main` após validação conjunta.
+Os nomes existentes são mantidos para preservar instalações e históricos. Não se excluem branches nem se reescrevem commits. A documentação também está publicada em `senac-www-docs`; manter esses arquivos evita quebrar links durante a migração. `main` é estável; alterações seguem por PR para `dev`, depois por PR para `main` após validação conjunta.
 
 ## Operação
 

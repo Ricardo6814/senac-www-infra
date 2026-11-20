@@ -11,3 +11,6 @@
 - [HTTPS](https.md)
 
 Esta pasta é mantida na infraestrutura durante a migração para `senac-www-docs`, preservando links e o histórico. A criação do repositório independente depende das permissões do proprietário no GitHub.
+
+- [Curso com UCs, instrutores e várias turmas](curso-instrutores-turmas.md)
+- [Atualizar a instalação original sem migrar o banco](entrega-repositorio-original.md)

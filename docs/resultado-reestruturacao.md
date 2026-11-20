@@ -24,7 +24,7 @@ Os seis repositórios existentes mantêm seus nomes, históricos e branches. Cad
 | `senac-www-infra` | Manifesto, bootstrap, seleção segura de revisões, Dockerfiles, Nginx, perfil dev, CI, suítes e documentação |
 | `senac-www-mobile` | Código existente preservado; revisão fixada no manifesto e tipos verificados |
 
-A lista dos arquivos está em [reestruturacao-arquivos.json](evidence/reestruturacao-arquivos.json). As revisões dos módulos estão em `integration-manifest.json`. A documentação independente foi preparada localmente com o histórico de `docs` e branches `main`/`dev`; sua criação remota ainda depende da permissão do GitHub.
+A lista dos arquivos está em [reestruturacao-arquivos.json](evidence/reestruturacao-arquivos.json). As revisões dos módulos estão em `integration-manifest.json`. A documentação independente foi preparada localmente com o histórico de `docs` e branches `main`/`dev`; foi publicada em `Ricardo6814/senac-www-docs`, nas branches `main` e `dev`.
 
 ## Banco e migrations
 
@@ -36,11 +36,11 @@ Nenhuma migration nova foi necessária. Os minutos inteiros, tabelas, chaves, v�
 |---|---|
 | Typecheck e build web/API/backend | Aprovados localmente e na CI |
 | Testes unitários | 171 aprovados |
-| Integração com PostgreSQL | 310 aprovados; inclui 120 aulas, rollback, autenticação, permissões, importação, conflitos e cargas |
-| Cadastros completos no Chromium | 36 cenários locais, com criação pela interface, verificação no banco, contrastes e desktop/celular |
+| Integração com PostgreSQL | 318 aprovados; inclui 120 aulas, rollback, autenticação, permissões, importação, conflitos e cargas |
+| Cadastros completos no Chromium | 39 cenários locais, com criação pela interface, verificação no banco, contrastes e desktop/celular |
 | Suíte de conclusão no Chromium | 30 cenários locais e na CI |
 | App nativo | Typecheck aprovado; autenticação Bearer e restrições de perfil verificadas na API |
-| Snapshots da CI | 217 arquivos comparados com os commits; adulteração e sobrescrita recusadas |
+| Snapshots da CI | Arquivos comparados com os commits; adulteração e sobrescrita recusadas |
 | Atualizador de revisões | Plano validado e recusa de clone com arquivo local comprovada |
 | Docker em ambiente descartável da CI | Build e inicialização de quatro serviços, CRUD pelo Nginx, 120 aulas, filtros, conflitos, PDF, autenticação nativa, backup e restauração isolada |
 | Persistência Docker | Containers removidos/recriados sem remover o volume; login e resumo de 360 h/120 aulas preservados |
@@ -51,7 +51,7 @@ Foram corrigidas dependências ausentes do ambiente de CI (leitores reais de PDF
 
 ## Limites e pendências
 
-- O GitHub recusou `createRepository` e a Administração das branches com `Resource not accessible by integration`. Criar `senac-www-docs` e configurar a proteção de `main` ainda exigem liberação do proprietário. O plano executável está em `scripts/configurar-github.py`; ele não considera uma proteção aplicada sem resposta do GitHub.
+- O repositório `senac-www-docs` já foi criado pelo proprietário e recebeu a documentação em `main` e `dev`. A Administração das branches foi recusada com `Resource not accessible by integration`; configurar a proteção de `main` ainda exige permissão administrativa. O plano executável está em `scripts/configurar-github.py`; ele não considera uma proteção aplicada sem resposta do GitHub.
 - A instalação operacional da unidade, a auditoria de seus dados e a validação em aparelhos/impressora reais dependem desse ambiente e desses acessos. Não foram substituídas por dados fictícios apresentados como reais.
 - Não foi criada fila persistente de jobs ou progresso percentual por aula: o processamento tem estado de consulta/confirmação e resultado, usa transação única e permite dividir a carga adicional em operações menores. O período por operação continua limitado a 366 dias e a sequência fixa usa no máximo uma aula por dia.
 - O app existente não foi substituído por telas fictícias. Assinatura e distribuição em lojas e testes em dispositivos reais continuam dependendo das contas e certificados correspondentes.
@@ -62,3 +62,7 @@ Foram corrigidas dependências ausentes do ambiente de CI (leitores reais de PDF
 Siga [reestruturacao-academica.md](reestruturacao-academica.md). Nova instalação: clonar infraestrutura, executar o bootstrap dos componentes, configurar `.env` próprio e executar o instalador. Para clones existentes: revisar/aplicar o manifesto em cópias limpas e executar o instalador com `--update` para backup obrigatório antes do rebuild. O ambiente de desenvolvimento usa o arquivo separado `docker-compose.dev.yml` e outro volume.
 
 A CI e os testes nunca recebem o `.env` operacional nem seus tokens. Os valores dos testes são exclusivamente fictícios. Nenhuma branch remota foi excluída e nenhum histórico existente foi reescrito.
+
+## Complemento: cadastro completo do curso e entrega integrada
+
+O curso agora permite cadastrar/vincular instrutores e criar várias turmas com matrículas distintas na mesma transação. As habilitações no instrutor estão agrupadas por curso com busca e preservação de seleções. Consulte [o fluxo](curso-instrutores-turmas.md). A lacuna da publicação anterior no repositório original é corrigida pela [entrega compatível](entrega-repositorio-original.md). Foram aprovados 171 testes unitários, 318 de integração e 39 cenários de cadastro no Chromium, incluindo o novo fluxo completo, rollback e cancelamento. Nenhuma migration foi criada.

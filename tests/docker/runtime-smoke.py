@@ -22,6 +22,10 @@ def ready():
   time.sleep(1)
  raise AssertionError('API não ficou pronta pelo Nginx.')
 def verify(state):
+ if state.get('setupClassIds'):
+  for class_id in state['setupClassIds']:
+   group=call('GET','/classes/'+class_id)['item'];assert group['courseId']==state['setupCourseId'] and group['units'][0]['workloadMinutes']==210
+  passed('Curso com instrutor e duas turmas mantém vínculos e cargas após a inicialização')
  rows=call('GET','/workload?classId='+state['classId'])['items'];row=next(row for row in rows if row['id']==state['assignmentId'])
  assert row['expectedMinutes']==21600 and row['plannedMinutes']==21600 and row['unallocatedMinutes']==0
  passed('360 h e 120 aulas preservadas após recriar os containers' if args.verify_only else 'Resumo de 360 h alocadas confere com as 120 aulas')
@@ -48,6 +52,12 @@ else:
  group=call('POST','/classes',{'code':'T-'+tag,'name':'Turma runtime '+tag,'courseId':course['id'],'startDate':'2095-01-01','endDate':'2095-12-31','shift':'Personalizado','weekdays':list(range(7)),'defaultStartMinute':1140,'defaultEndMinute':1320,'roomId':room['id'],'newUnits':[{'code':'UC-'+tag,'name':'UC runtime '+tag,'workloadMinutes':21600,'instructorId':instructor['id'],'qualifyInstructor':True}]},201)['item']
  assignment=group['units'][0];unit_id=assignment['curricularUnitId'];assert assignment['workloadMinutes']==21600
  passed('Curso, sala, instrutor, turma, nova UC e habilitação persistidos por HTTP')
+ setup_teacher={'key':'teacher','newInstructor':{'name':'Docente pacote '+tag,'email':'pacote-'+tag+'@example.invalid','expertise':'Informática'},'unitOrders':[1],'confirmQualifications':True}
+ setup_group={'name':'Técnico de Informática '+tag,'startDate':'2095-01-01','endDate':'2095-12-31','shift':'Matutino','weekdays':[1,3],'defaultStartMinute':435,'defaultEndMinute':645,'units':[{'unitOrder':1,'instructorKey':'teacher'}]}
+ package=call('POST','/courses',{'code':'PAC-'+tag,'name':'Curso pacote '+tag,'modality':'Presencial','workloadMinutes':1200,'newUnits':[{'code':'PAC-UC-'+tag,'name':'UC pacote '+tag,'workloadMinutes':210,'executionOrder':1}],'setup':{'instructors':[setup_teacher],'classes':[{**setup_group,'code':'PAC-A-'+tag},{**setup_group,'code':'PAC-B-'+tag}]}},201)['item']
+ assert len(package['setupResult']['instructorIds'])==1 and len(package['setupResult']['classIds'])==2
+ qualified=call('GET','/instructors/'+package['setupResult']['instructorIds'][0])['item'];assert qualified['qualifiedUnitIds']==[package['units'][0]['curricularUnitId']]
+ passed('Cadastro único do curso persiste UC, docente, habilitação e duas turmas com matrículas distintas')
  call('POST','/curricular-units',{'code':'D-'+tag,'name':'  UC   RUNTIME '+tag.upper()+'  ','workloadMinutes':21600},409)
  passed('UC equivalente recusada por caixa e espaços sem duplicar cadastro')
  call('PUT','/instructors/'+instructor['id']+'/availability',{'periods':[{'weekday':day,'startMinute':0,'endMinute':1440} for day in range(7)]})
@@ -65,7 +75,7 @@ else:
  preserved=call('GET','/classes/'+group['id'])['item'];assert preserved['defaultStartMinute']==1140
  call('POST','/lessons',{'assignmentId':assignment['id'],'roomId':room['id'],'startsAt':preview['occurrences'][0]['startsAt'],'endsAt':preview['occurrences'][0]['endsAt'],'status':'DRAFT'},409)
  passed('Conflito e alteração de janela incompatível recusados com dados preservados')
- state={'classId':group['id'],'assignmentId':assignment['id'],'curricularUnitId':unit_id};state_path.write_text(json.dumps(state))
+ state={'classId':group['id'],'assignmentId':assignment['id'],'curricularUnitId':unit_id,'setupCourseId':package['id'],'setupClassIds':package['setupResult']['classIds']};state_path.write_text(json.dumps(state))
  verify(state)
  native=urllib.request.build_opener();token=call('POST','/auth/mobile/login',{'email':tag+'@example.invalid','password':'Runtime-test-only-2026!'},opener=native)['token']
  auth={'Authorization':'Bearer '+token}
