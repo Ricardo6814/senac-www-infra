@@ -1,5 +1,6 @@
 {
   "senac-www-front": [
+    ".gitignore",
     "src/components/ThemeToggle.tsx",
     "src/components/academic/CatalogForm.tsx",
     "src/components/academic/ClassForm.tsx",
@@ -22,6 +23,7 @@
     "vite.config.ts"
   ],
   "senac-www-back": [
+    ".gitignore",
     "src/modules/academic/catalog-service.ts",
     "src/modules/academic/class-service.ts",
     "src/modules/academic/common.ts",
@@ -36,6 +38,7 @@
     "src/modules/schedules/types.ts"
   ],
   "senac-www-api": [
+    ".gitignore",
     "src/app.ts",
     "src/routes/imports.ts",
     "src/swagger/series.ts",
@@ -43,6 +46,7 @@
     "src/validators/calendar.ts"
   ],
   "senac-www-database": [
+    ".gitignore",
     "README.md",
     "scripts/audit-uc-duplicates.sql"
   ],
@@ -88,5 +92,8 @@
     "tests/integration/push.test.ts",
     "tests/unit/planning-limits.test.ts",
     "tests/unit/series-validation.test.ts"
+  ],
+  "senac-www-mobile": [
+    ".gitignore"
   ]
 }
