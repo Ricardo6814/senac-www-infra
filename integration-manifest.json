@@ -12,7 +12,7 @@
     },
     "api": {
       "repository": "Ricardo6814/senac-www-api",
-      "revision": "08b542a31ac0f04493356ac8791bbb84acdf42f4"
+      "revision": "ebc8756a7e455b9b438584e6efe1b33a5e8cd9ff"
     },
     "database": {
       "repository": "Ricardo6814/senac-www-database",

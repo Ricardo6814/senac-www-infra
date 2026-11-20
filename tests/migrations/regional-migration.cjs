@@ -10,7 +10,7 @@ async function snapshot(){return {rooms:await db.$queryRaw`SELECT id,name,identi
 (async()=>{try{
  await source.$executeRawUnsafe('CREATE DATABASE '+name);created=true;
  copyFileSync(path.join(root,'database/prisma/schema.prisma'),path.join(temporary,'schema.prisma'));const fs=require('node:fs');fs.mkdirSync(path.join(temporary,'migrations'));copyFileSync(path.join(root,'database/prisma/migrations/migration_lock.toml'),path.join(temporary,'migrations/migration_lock.toml'));
- for(const entry of readdirSync(path.join(root,'database/prisma/migrations'),{withFileTypes:true}))if(entry.isDirectory()&&entry.name!==migration)cpSync(path.join(root,'database/prisma/migrations',entry.name),path.join(temporary,'migrations',entry.name),{recursive:true});
+ for(const entry of readdirSync(path.join(root,'database/prisma/migrations'),{withFileTypes:true}))if(entry.isDirectory()&&entry.name<migration)cpSync(path.join(root,'database/prisma/migrations',entry.name),path.join(temporary,'migrations',entry.name),{recursive:true});
  cli(['migrate','deploy','--schema',path.join(temporary,'schema.prisma')]);
  const role=randomUUID(),user=randomUUID(),room=randomUUID(),course=randomUUID(),audit=randomUUID();
  await db.$executeRaw`INSERT INTO roles(id,code) VALUES(${role}::uuid,'ADMIN')`;

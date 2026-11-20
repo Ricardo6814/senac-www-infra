@@ -10,7 +10,7 @@ Consulte [os oito fluxos, permissões, limites e atualização](usabilidade-regi
 
 - `Ricardo6814/senac-www-front`: `ed50557000b2089b540dafa405d4fe8242f766f2`.
 - `Ricardo6814/senac-www-back`: `fa7ba14cbef6f2828d45d9ec8a1169eb2eec750f`.
-- `Ricardo6814/senac-www-api`: `08b542a31ac0f04493356ac8791bbb84acdf42f4`.
+- `Ricardo6814/senac-www-api`: `ebc8756a7e455b9b438584e6efe1b33a5e8cd9ff`.
 - `Ricardo6814/senac-www-database`: `82a7e55f5f4c593fdf2485ec818e49c9fcb178e3`.
 - `Ricardo6814/senac-www-mobile`: `9d775c7ab554e445b82ec3c3d62695b4787daae2`.
 
@@ -30,7 +30,7 @@ Consulte [os oito fluxos, permissões, limites e atualização](usabilidade-regi
 - Typecheck de web/API/backend e app.
 - Build integrado de produção.
 - 227 testes unitários.
-- 353 testes de integração com PostgreSQL; verificações adicionais após ajustes de escopo/edição.
+- 354 testes de integração com PostgreSQL; verificações adicionais após ajustes de escopo/edição.
 - Chromium: 45 cenários completos de cadastro, persistência, permissões, rascunho cifrado, central/modelos e unidade regional.
 - Teste isolado da migration e reversão guardada.
 - Exportação dos bundles Android e iOS; não equivale a testar em aparelhos ou publicar nas lojas.

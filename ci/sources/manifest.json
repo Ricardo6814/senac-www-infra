@@ -15,10 +15,10 @@
   },
   "api": {
     "repository": "Ricardo6814/senac-www-api",
-    "revision": "08b542a31ac0f04493356ac8791bbb84acdf42f4",
+    "revision": "ebc8756a7e455b9b438584e6efe1b33a5e8cd9ff",
     "file": "api.tar.gz",
-    "sha256": "512c80ae3df52ff2636489273ef05e286a315fdd62aaa6227976a4869a47c3d3",
-    "bytes": 41383
+    "sha256": "984f42ea744710ab4470b3855bc8aba2abe7ec6f50a3b9754653f34d2f337fc1",
+    "bytes": 41417
   },
   "database": {
     "repository": "Ricardo6814/senac-www-database",
