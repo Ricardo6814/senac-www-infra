@@ -25,3 +25,5 @@ test-results
 **/.env
 **/.env.*
 !**/.env.example
+
+ci/sources/

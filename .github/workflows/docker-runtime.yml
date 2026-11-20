@@ -1,0 +1,62 @@
+name: Runtime Docker
+on:
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docker_runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      POSTGRES_DB: senac_www_runtime_test
+      POSTGRES_USER: senac
+      POSTGRES_PASSWORD: runtime-database-only
+      JWT_SECRET: runtime-test-only-secret-with-at-least-64-characters-for-validation
+      APP_PORT: 3300
+      APP_ORIGIN: http://localhost:3300
+      SEED_ADMIN_EMAIL: runtime@example.invalid
+      SEED_ADMIN_PASSWORD: Runtime-test-only-2026!
+      BACKUP_AGENT_TOKEN: runtime-backup-only-token-with-at-least-32-characters
+      BACKUP_DIR: /tmp/senac-runtime-backups
+      SESSION_COOKIE_SECURE: 'false'
+      PLANNING_MAX_LESSONS: 1000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restaurar fontes nas revisões verificadas
+        run: python3 scripts/snapshot-ci.py extract
+      - name: Compilar e iniciar quatro serviços isolados
+        run: |
+          mkdir -p "$BACKUP_DIR"
+          chmod 777 "$BACKUP_DIR"
+          docker compose -p senac-runtime-review -f docker-compose.yml -f tests/docker/override.yml up -d --build
+      - name: Aguardar API e criar administrador fictício
+        run: |
+          for attempt in $(seq 1 120); do
+            if curl --fail --silent http://localhost:3300/api/v1/health/ready >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://localhost:3300/api/v1/health/ready
+          docker compose -p senac-runtime-review -f docker-compose.yml -f tests/docker/override.yml exec -T api npm run db:seed
+      - name: Cadastros, 120 aulas, conflitos, permissões e backup pelo Nginx
+        run: python3 tests/docker/runtime-smoke.py
+      - name: Recriar containers preservando volume e conferir registros
+        run: |
+          docker compose -p senac-runtime-review -f docker-compose.yml -f tests/docker/override.yml down
+          docker compose -p senac-runtime-review -f docker-compose.yml -f tests/docker/override.yml up -d --no-build
+          python3 tests/docker/runtime-smoke.py --verify-only
+      - name: Coletar evidências
+        if: always()
+        run: |
+          mkdir -p test-results/docker
+          docker compose -p senac-runtime-review -f docker-compose.yml -f tests/docker/override.yml ps --format json > test-results/docker/containers.json
+          docker compose -p senac-runtime-review -f docker-compose.yml -f tests/docker/override.yml logs --no-color > test-results/docker/compose.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: docker-runtime-evidence
+          path: test-results/docker
+      - name: Remover somente projeto e volume descartáveis da CI
+        if: always()
+        run: docker compose -p senac-runtime-review -f docker-compose.yml -f tests/docker/override.yml down --volumes

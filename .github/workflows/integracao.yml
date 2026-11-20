@@ -32,8 +32,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.SENAC_REPOS_TOKEN }}
         run: |
-          test -n "$GH_TOKEN" || { echo 'Configure SENAC_REPOS_TOKEN com leitura dos repositórios privados.'; exit 1; }
-          bash scripts/bootstrap-repositorios.sh
+          if [ -n "$GH_TOKEN" ]; then
+            bash scripts/bootstrap-repositorios.sh
+          else
+            python3 scripts/snapshot-ci.py extract
+          fi
       - run: npm ci
       - run: npm run db:generate
       - run: npm run db:migrate
