@@ -36,7 +36,7 @@ O rascunho aceita preenchimento incompleto e não cria UC, instrutor, turma ou a
 
 A cópia local web é cifrada com AES-GCM, nonce aleatório e associação ao usuário, unidade e formulário. A chave é obtida após autenticação e permanece em memória. Senhas/tokens não entram no rascunho. O conteúdo local só pode ser retomado após autenticar novamente. O servidor guarda rascunhos privados com validade de 30 dias; a cópia do navegador também expira. Ao confirmar o cadastro, as cópias são limpas; um marcador local protegido evita restaurar uma cópia já confirmada se a limpeza remota falhar.
 
-Se aparecer um rascunho anterior, escolha **Continuar rascunho** ou **Descartar rascunho** antes de iniciar outro preenchimento protegido. Uma revisão alterada em outra janela recebe 409; não há sobrescrita silenciosa. Se a proteção não puder iniciar, a tela informa o erro: mantenha o formulário aberto. Não há fila de gravações acadêmicas offline.
+Se aparecer um rascunho anterior, escolha **Continuar rascunho** ou **Descartar rascunho** antes de iniciar outro preenchimento protegido. Uma revisão alterada em outra janela recebe 409; não há sobrescrita silenciosa. Se a proteção não puder iniciar, a tela informa o erro: mantenha o formulário aberto. Não há fila de gravações acadêmicas offline. Filas de rascunhos e preferências são invalidadas ao trocar de conta ou unidade; voltar à unidade anterior não reativa uma fila antiga.
 
 No app, o armazenamento local usa SecureStore, separado por usuário/unidade/formulário/instrutor ou aula e conferido pelo endereço do servidor; não sincroniza rascunhos entre aparelhos. Retomar exige confirmação. As notificações nativas continuam desabilitadas no Expo Go, preservando os avisos internos.
 
