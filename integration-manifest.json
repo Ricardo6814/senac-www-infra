@@ -4,7 +4,7 @@
   "modules": {
     "frontend": {
       "repository": "Ricardo6814/senac-www-front",
-      "revision": "5aca3838a07a47b471dd639441c648495cf6bb0d"
+      "revision": "99a7a1d647d5f686829151c773a77f6eb76460ea"
     },
     "backend": {
       "repository": "Ricardo6814/senac-www-back",
