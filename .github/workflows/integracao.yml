@@ -2,6 +2,17 @@ name: Integração SENAC
 on:
   pull_request:
     branches: [main, dev]
+    paths:
+      - 'package*.json'
+      - '*tsconfig*.json'
+      - 'vitest*.ts'
+      - 'tests/unit/**'
+      - 'tests/integration/**'
+      - 'tests/browser/**'
+      - 'ci/sources/**'
+      - 'integration-manifest.json'
+      - 'scripts/snapshot-ci.py'
+      - '.github/workflows/integracao.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -2,7 +2,7 @@
 """Teste real pelo Nginx; somente localhost e dados fictícios num Compose descartável."""
 import argparse,http.cookiejar,json,time,uuid,urllib.request,urllib.error,urllib.parse
 from pathlib import Path
-parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--verify-only',action='store_true');args=parser.parse_args()
+parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--verify-only',action='store_true');parser.add_argument('--skip-backup',action='store_true',help='Somente depuração local do harness; a CI usa o teste completo.');args=parser.parse_args()
 origin='http://localhost:3300';base=origin+'/api/v1';out=Path('test-results/docker');out.mkdir(parents=True,exist_ok=True)
 state_path=out/'runtime-state.json';checks=[]
 cookies=http.cookiejar.CookieJar();client=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cookies))
@@ -24,7 +24,7 @@ def ready():
 def verify(state):
  rows=call('GET','/workload?classId='+state['classId'])['items'];row=next(row for row in rows if row['id']==state['assignmentId'])
  assert row['expectedMinutes']==21600 and row['plannedMinutes']==21600 and row['unallocatedMinutes']==0
- passed('360 h e 120 aulas preservadas no banco após reinicialização')
+ passed('360 h e 120 aulas preservadas após recriar os containers' if args.verify_only else 'Resumo de 360 h alocadas confere com as 120 aulas')
 def backup_wait(field=None):
  for _ in range(90):
   data=call('GET','/operations/backups');state=data.get('state',{})
@@ -41,7 +41,7 @@ else:
  with client.open(origin,timeout=30) as response:assert response.status==200 and b'<html' in response.read().lower()
  passed('Frontend de produção servido pelo Nginx')
  call('GET','/users',status=401,opener=urllib.request.build_opener())
- user=call('POST','/users',{'name':'Docente runtime '+tag,'email':tag+'@example.invalid','password':'Runtime-test-only-2026!','role':'INSTRUCTOR'},201)['item']
+ user=call('POST','/users',{'name':'Docente runtime '+tag,'email':tag+'@example.invalid','password':'Runtime-test-only-2026!','role':'INSTRUCTOR'},201)['user']
  instructor=call('POST','/instructors',{'name':'Instrutor runtime '+tag,'email':'docente-'+tag+'@example.invalid','expertise':'Validação','userId':user['id'],'qualifiedUnitIds':[]},201)['item']
  course=call('POST','/courses',{'code':'C-'+tag,'name':'Curso runtime '+tag,'modality':'Presencial','workloadMinutes':24000,'units':[]},201)['item']
  room=call('POST','/rooms',{'name':'Sala runtime '+tag,'identification':'S-'+tag,'type':'CLASSROOM','capacity':20,'resources':[]},201)['item']
@@ -74,13 +74,14 @@ else:
  passed('Autenticação nativa e permissões de instrutor validadas no runtime')
  pdf=call('GET','/reports/export/pdf?'+urllib.parse.urlencode({'type':'planning','startsOn':'2095-01-01','endsOn':'2095-01-31','classId':group['id']}),binary=True);assert pdf.startswith(b'%PDF-')
  passed('PDF real gerado pela imagem de produção')
- backup_wait()
- call('POST','/operations/backups/run',{},202)
- backups=backup_wait();filename=backups['files'][0]['name']
- dump=call('GET','/operations/backups/'+filename+'/download',binary=True);assert dump.startswith(b'PGDMP')
- call('POST','/operations/backups/verify',{'filename':filename},202)
- verified=backup_wait('lastVerificationAt');assert verified['state']['restoredTables']>=20
- passed('Backup custom baixado e restaurado em banco isolado pelo agente')
-result={'passed':True,'verifyOnly':args.verify_only,'checks':checks,'origin':origin,'data':'exclusivamente fictícios'}
+ if not args.skip_backup:
+  backup_wait()
+  call('POST','/operations/backups/run',{},202)
+  backups=backup_wait();filename=backups['files'][0]['name']
+  dump=call('GET','/operations/backups/'+filename+'/download',binary=True);assert dump.startswith(b'PGDMP')
+  call('POST','/operations/backups/verify',{'filename':filename},202)
+  verified=backup_wait('lastVerificationAt');assert verified['state']['restoredTables']>=20
+  passed('Backup custom baixado e restaurado em banco isolado pelo agente')
+result={'passed':True,'verifyOnly':args.verify_only,'backupSkipped':args.skip_backup,'checks':checks,'origin':origin,'data':'exclusivamente fictícios'}
 (out/('verify-result.json' if args.verify_only else 'runtime-result.json')).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
 print('APROVADO:',len(checks),'verificações de runtime',flush=True)

@@ -2,6 +2,15 @@ name: Runtime Docker
 on:
   pull_request:
     branches: [main, dev]
+    paths:
+      - 'docker/**'
+      - 'docker-compose*.yml'
+      - 'tests/docker/**'
+      - 'ci/sources/**'
+      - 'integration-manifest.json'
+      - 'scripts/snapshot-ci.py'
+      - 'package*.json'
+      - '.github/workflows/docker-runtime.yml'
   workflow_dispatch:
 permissions:
   contents: read
