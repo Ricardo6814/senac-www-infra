@@ -1,37 +1,37 @@
 {
   "frontend": {
     "repository": "Ricardo6814/senac-www-front",
-    "revision": "99a7a1d647d5f686829151c773a77f6eb76460ea",
+    "revision": "5128dc5712c8e186b1be0aae55e4c6d8a8622f08",
     "file": "frontend.tar.gz",
-    "sha256": "34b3762195a5884fcf7df40682fd424a8cc09932e0e30630219831391b319479",
-    "bytes": 99199
+    "sha256": "6cc1a7a9a4d654cb5f6ebfb3c33cec9d51ca6812e5e3cc6eb66e8d1644474fda",
+    "bytes": 100175
   },
   "backend": {
     "repository": "Ricardo6814/senac-www-back",
-    "revision": "815b46141f76faa6ceb59cde1c04261f8580a969",
+    "revision": "f322c21282dce4c356aaee0660df43dd6b2b32ee",
     "file": "backend.tar.gz",
-    "sha256": "3ef61bdc723f953b151681876b4c0de37a6728da938fead58589f83c7719f870",
-    "bytes": 72782
+    "sha256": "1b8cdd7bdf9698d2612ab5ea06ad0bfda1e32da5fa7f5eb0e8d9ac4726a07fb4",
+    "bytes": 73455
   },
   "api": {
     "repository": "Ricardo6814/senac-www-api",
-    "revision": "a48e35ce62a8fad9cccc1e3b6da5af738fed44cd",
+    "revision": "c07c7e6aa883c3dd9d22cbc19b593fbeb63f2af8",
     "file": "api.tar.gz",
-    "sha256": "8ca196cf46c56a829ee6e82de114b24de6c6e32605b9bef9a0522a7803fbfab0",
-    "bytes": 34408
+    "sha256": "f705aea4642cb303a2a5c3fa6395ba055a1eb8b5cedd96d56a60def0dc16ecd2",
+    "bytes": 34723
   },
   "database": {
     "repository": "Ricardo6814/senac-www-database",
-    "revision": "7db09a8f18b107c8b4f863a0e6bc7cf5c3659947",
+    "revision": "38545ca88ffd730b1be88234cb6b55171408b50a",
     "file": "database.tar.gz",
-    "sha256": "12cb6dcf9fb66c9a0bd550615b46756c5181bee832fa289656cddeacfd3e1b80",
-    "bytes": 10071
+    "sha256": "d5b023cf8e78578221a428f2dddcc7c518f22e0d434cec9dee253e4754c289f1",
+    "bytes": 10213
   },
   "mobile": {
     "repository": "Ricardo6814/senac-www-mobile",
-    "revision": "642eaa2171cf0dfd1629c3e6c7e20981ea8054b2",
+    "revision": "745508362d11d2c755481d3d3da33e058be66a40",
     "file": "mobile.tar.gz",
-    "sha256": "85a617870a95838a9a56ff2264f7c99daf0f4f094e99ef44d5a7c7f14516bed4",
-    "bytes": 84984
+    "sha256": "45c07858f953beed40c56ded45755b48431fa3d28d03d79fc22075ac3c9b13c5",
+    "bytes": 85122
   }
 }
