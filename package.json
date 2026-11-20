@@ -20,7 +20,8 @@
     "test:browser": "node tests/browser/completion.cjs",
     "mobile:typecheck": "npm --prefix mobile run typecheck",
     "mobile:export": "npm --prefix mobile run export",
-    "test:registration": "node tests/browser/registration.cjs"
+    "test:registration": "node tests/browser/registration.cjs",
+    "test:migration": "node tests/migrations/regional-migration.cjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
