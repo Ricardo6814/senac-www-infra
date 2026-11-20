@@ -60,3 +60,5 @@ O comando `npm run test:registration` verifica o primeiro acesso, contas, UCs/cu
 ## Reestruturação acadêmica
 
 Consulte [funcionalidades, testes e pendências](docs/resultado-reestruturacao.md) e [operação e atualização das revisões integradas](docs/reestruturacao-academica.md).
+
+O cadastro de curso agora permite cadastrar/vincular instrutores e várias turmas na mesma transação. As UCs habilitadas de instrutores são organizadas por curso. Consulte [o guia](docs/curso-instrutores-turmas.md). A instalação integrada original `senac-www` também recebe as melhorias, sem exigir migração de banco.

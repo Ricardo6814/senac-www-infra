@@ -65,3 +65,42 @@ describe('Listagem de UCs por curso',()=>{
   expect((await list({courseId:'invalido'})).status).toBe(422);const r=await list({courseId:randomUUID()});expect(r.status).toBe(200);expect(r.body.total).toBe(0);
  });
 });
+
+describe('Curso com instrutores e várias turmas na mesma transação',()=>{
+ const teacher=(extra:object={})=>({key:'teacher-1',newInstructor:{name:'Instrutor do curso',email:randomUUID()+'@example.invalid',expertise:'Informática'},unitOrders:[1],confirmQualifications:true,...extra});
+ const group=(extra:object={})=>({code:randomUUID(),name:'Técnico de Informática',startDate:'2096-01-01',endDate:'2096-12-31',shift:'Matutino',weekdays:[1,3],defaultStartMinute:435,defaultEndMinute:645,units:[{unitOrder:1,instructorKey:'teacher-1'}],...extra});
+ it('persiste UC, docente, habilitação e duas turmas de mesmo nome com matrículas diferentes',async()=>{
+  const t=teacher(),a=group(),b=group({shift:'Vespertino',defaultStartMinute:810,defaultEndMinute:1020});
+  const r=await post(course({newUnits:[newUnit({workloadMinutes:210})],setup:{instructors:[t],classes:[a,b]}}),coordinatorCookie);expect(r.status).toBe(201);
+  const saved=await db.course.findUniqueOrThrow({where:{id:r.body.item.id},include:{classes:{include:{units:true,coordinators:true}}}});expect(saved.classes).toHaveLength(2);expect(new Set(saved.classes.map(row=>row.name)).size).toBe(1);expect(new Set(saved.classes.map(row=>row.code)).size).toBe(2);
+  const docente=await db.instructor.findUniqueOrThrow({where:{email:t.newInstructor.email},include:{qualifications:true}});expect(docente.qualifications.map(row=>row.curricularUnitId)).toEqual([r.body.item.units[0].curricularUnitId]);
+  for(const row of saved.classes){expect(row.units[0]).toMatchObject({instructorId:docente.id,workloadMinutes:210});expect(row.coordinators.map(c=>c.userId)).toEqual([coordinator.id]);}
+  expect(saved.classes.find(row=>row.code===a.code.toUpperCase())).toMatchObject({defaultStartMinute:435,defaultEndMinute:645});
+ });
+ it('reverte curso, UCs, instrutores, turmas e auditorias se a segunda matrícula duplicar',async()=>{
+  const t=teacher(),a=group(),unit=newUnit(),body=course({newUnits:[unit],setup:{instructors:[t],classes:[a,{...a}]}}),count=await db.auditLog.count({where:{actorId:admin.id}});
+  const r=await post(body);expect(r.status).toBe(409);expect(await db.course.count({where:{code:body.code.toUpperCase()}})).toBe(0);expect(await db.curricularUnit.count({where:{code:unit.code.toUpperCase()}})).toBe(0);expect(await db.instructor.count({where:{email:t.newInstructor.email}})).toBe(0);expect(await db.class.count({where:{code:a.code.toUpperCase()}})).toBe(0);expect(await db.auditLog.count({where:{actorId:admin.id}})).toBe(count);
+ });
+ it('acrescenta UC do curso ao docente existente sem remover habilitações de outros cursos',async()=>{
+  const first=await post(course({newUnits:[newUnit()],setup:{instructors:[teacher()],classes:[]}}));expect(first.status).toBe(201);const instructorId=first.body.item.setupResult.instructorIds[0],oldUnit=first.body.item.units[0].curricularUnitId;
+  const second=await post(course({newUnits:[newUnit()],setup:{instructors:[{key:'existing',instructorId,unitOrders:[1],confirmQualifications:true}],classes:[]}}));expect(second.status).toBe(201);
+  const quals=await db.instructorQualification.findMany({where:{instructorId}});expect(quals.map(q=>q.curricularUnitId).sort()).toEqual([oldUnit,second.body.item.units[0].curricularUnitId].sort());
+ });
+ it('recusa UC de outra composição sem criar cadastro parcial',async()=>{
+  const t=teacher({unitOrders:[2]}),body=course({newUnits:[newUnit()],setup:{instructors:[t],classes:[]}});expect((await post(body)).status).toBe(422);expect(await db.course.count({where:{code:body.code.toUpperCase()}})).toBe(0);expect(await db.instructor.count({where:{email:t.newInstructor.email}})).toBe(0);
+ });
+ it('recusa vínculo da turma com docente sem habilitação naquela UC e reverte tudo',async()=>{
+  const t=teacher(),body=course({newUnits:[newUnit(),newUnit({executionOrder:2})],setup:{instructors:[t],classes:[group({units:[{unitOrder:2,instructorKey:t.key}]})]}});expect((await post(body)).status).toBe(422);expect(await db.course.count({where:{code:body.code.toUpperCase()}})).toBe(0);expect(await db.instructor.count({where:{email:t.newInstructor.email}})).toBe(0);
+ });
+ it('valida confirmação, e-mail, período e referência exclusiva; instrutor não pode cadastrar',async()=>{
+  for(const setup of [{instructors:[teacher({confirmQualifications:false})],classes:[]},{instructors:[teacher({newInstructor:{name:'Nome',email:'inválido',expertise:'Teste'}})],classes:[]},{instructors:[teacher({instructorId:randomUUID()})],classes:[]},{instructors:[teacher()],classes:[group({endDate:'2095-01-01'})]}])expect((await post(course({newUnits:[newUnit()],setup}))).status).toBe(422);
+  expect((await post(course({newUnits:[newUnit()],setup:{instructors:[teacher()],classes:[]}}),instructorCookie)).status).toBe(403);
+ });
+ it('permite acrescentar nova turma na edição do curso sem regravar as antigas',async()=>{
+  const t=teacher(),a=group(),r=await post(course({newUnits:[newUnit()],setup:{instructors:[t],classes:[a]}}));expect(r.status).toBe(201);const instructorId=r.body.item.setupResult.instructorIds[0];
+  const edit=await patch(r.body.item.id,{setup:{instructors:[{key:t.key,instructorId,unitOrders:[1],confirmQualifications:true}],classes:[group()]}});expect(edit.status).toBe(200);expect(await db.class.count({where:{courseId:r.body.item.id}})).toBe(2);expect(await db.class.count({where:{id:r.body.item.setupResult.classIds[0]}})).toBe(1);
+ });
+ it('preserva contratos anteriores e permite turma sem vínculos para definir depois',async()=>{
+  const r=await post(course({setup:{instructors:[],classes:[group({units:[]})]}}));expect(r.status).toBe(201);expect(await db.classCurricularUnit.count({where:{classId:r.body.item.setupResult.classIds[0]}})).toBe(0);
+ });
+});
