@@ -25,7 +25,7 @@ try:
   head=json.loads(subprocess.check_output(['gh','api',f'repos/{full}/git/ref/heads/main'],text=True))['object']['sha']
   dev=subprocess.run(['gh','api',f'repos/{full}/git/ref/heads/dev'],capture_output=True,text=True)
   if dev.returncode:run(['gh','api','--method','POST',f'repos/{full}/git/refs','--input','-'],input=json.dumps({'ref':'refs/heads/dev','sha':head}))
-  protection={'required_status_checks':None,'enforce_admins':False,'required_pull_request_reviews':{'dismiss_stale_reviews':True,'require_code_owner_reviews':False,'required_approving_review_count':0},'restrictions':None,'allow_force_pushes':False,'allow_deletions':False}
+  protection={'required_status_checks':None,'enforce_admins':True,'required_pull_request_reviews':{'dismiss_stale_reviews':True,'require_code_owner_reviews':False,'required_approving_review_count':0},'restrictions':None,'allow_force_pushes':False,'allow_deletions':False}
   run(['gh','api','--method','PUT',f'repos/{full}/branches/main/protection','--input','-'],input=json.dumps(protection))
 except subprocess.CalledProcessError:
  sys.exit('Configuração incompleta: verifique a permissão GitHub solicitada. Nada foi forçado nem excluído; confira as etapas já aplicadas antes de repetir.')

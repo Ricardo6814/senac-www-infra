@@ -1,5 +1,6 @@
 # Documentação do SENAC WWW
 
+- [Resultado e verificações](resultado-reestruturacao.md)
 - [Reestruturação acadêmica e operação](reestruturacao-academica.md)
 - [Arquitetura](architecture.md)
 - [Instalação](installation.md)
