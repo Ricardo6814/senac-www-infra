@@ -8,7 +8,7 @@ parser.add_argument('--apply',action='store_true')
 args=parser.parse_args()
 if not re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?',args.owner):parser.error('Proprietário GitHub inválido.')
 repos=['senac-www-infra','senac-www-front','senac-www-back','senac-www-api','senac-www-database','senac-www-mobile','senac-www-docs']
-plan={'createPrivateRepository':f'{args.owner}/senac-www-docs','branches':['main','dev'],'protection':{'requirePullRequest':True,'requiredApprovals':0,'forcePush':False,'deleteBranch':False},'history':'preservado; nenhuma branch remota removida','ciSecret':'SENAC_REPOS_TOKEN: configurar pelo proprietário; nunca copiar o token da sessão de chat'}
+plan={'createPrivateRepository':f'{args.owner}/senac-www-docs','branches':['main','dev'],'protection':{'requirePullRequest':True,'requiredApprovals':0,'forcePush':False,'deleteBranch':False},'history':'preservado; nenhuma branch remota removida','ciSecret':'SENAC_REPOS_TOKEN opcional para clones diretos; snapshots verificados dispensam PAT; nunca copiar o token do chat'}
 print(json.dumps(plan,ensure_ascii=False,indent=2))
 if not args.apply:sys.exit(0)
 def run(command,**kwargs):return subprocess.run(command,check=True,text=True,**kwargs)
