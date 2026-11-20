@@ -12,7 +12,7 @@ Consulte [os oito fluxos, permissões, limites e atualização](usabilidade-regi
 - `Ricardo6814/senac-www-back`: `fa7ba14cbef6f2828d45d9ec8a1169eb2eec750f`.
 - `Ricardo6814/senac-www-api`: `ebc8756a7e455b9b438584e6efe1b33a5e8cd9ff`.
 - `Ricardo6814/senac-www-database`: `82a7e55f5f4c593fdf2485ec818e49c9fcb178e3`.
-- `Ricardo6814/senac-www-mobile`: `38202c4ad9e36753863f8246d5a52af0a993be87`.
+- `Ricardo6814/senac-www-mobile`: `b576cf31aeba6f598e2ad33fd0b1f0f09d53936f`.
 
 - Infraestrutura: testes de regressão/Chromium/migration, lock de dependências, manifesto, snapshots verificáveis, CI e documentação.
 - Frontend: UnitContext, useFormDraft, ClassWorkspacePage, RegionalPage, GlobalSearch, SavedAcademicViews, ClassTemplates e integração nos formulários.

@@ -29,9 +29,9 @@
   },
   "mobile": {
     "repository": "Ricardo6814/senac-www-mobile",
-    "revision": "38202c4ad9e36753863f8246d5a52af0a993be87",
+    "revision": "b576cf31aeba6f598e2ad33fd0b1f0f09d53936f",
     "file": "mobile.tar.gz",
-    "sha256": "367b0801ed432b3c584b06a11f24ab588780704a8deb858fec4df1202f4e5a60",
+    "sha256": "f45be05b6395fcb705df15f78505f5931c5a85f0310f76e6db6aed66eecfd453",
     "bytes": 89123
   }
 }
