@@ -8,7 +8,7 @@ Consulte [os oito fluxos, permissões, limites e atualização](usabilidade-regi
 
 ## Repositórios e arquivos principais
 
-- `Ricardo6814/senac-www-front`: `ed50557000b2089b540dafa405d4fe8242f766f2`.
+- `Ricardo6814/senac-www-front`: `42338f1aef8d1ad1559bc21c18b9b3e42ec5a591`.
 - `Ricardo6814/senac-www-back`: `fa7ba14cbef6f2828d45d9ec8a1169eb2eec750f`.
 - `Ricardo6814/senac-www-api`: `ebc8756a7e455b9b438584e6efe1b33a5e8cd9ff`.
 - `Ricardo6814/senac-www-database`: `82a7e55f5f4c593fdf2485ec818e49c9fcb178e3`.
@@ -29,7 +29,7 @@ Consulte [os oito fluxos, permissões, limites e atualização](usabilidade-regi
 
 - Typecheck de web/API/backend e app.
 - Build integrado de produção.
-- 227 testes unitários.
+- 230 testes unitários.
 - 354 testes de integração com PostgreSQL; verificações adicionais após ajustes de escopo/edição.
 - Chromium: 45 cenários completos de cadastro, persistência, permissões, rascunho cifrado, central/modelos e unidade regional.
 - Teste isolado da migration e reversão guardada.
@@ -41,6 +41,7 @@ Consulte [os oito fluxos, permissões, limites e atualização](usabilidade-regi
 - A imutabilidade da auditoria impedia o backfill de unidade: a migration agora controla o trigger dentro da transação sem modificar conteúdo do histórico.
 - Prisma executa consultas de forma adiada: os contextos regionais passaram a aguardar a consulta dentro do AsyncLocalStorage para não perder escopo.
 - Troca de unidade precisava invalidar listas e respostas antigas: há geração de contexto e limpeza dos caches; mutações bloqueiam a troca.
+- Filas de rascunhos/preferências agora são descartadas ao trocar sessão ou unidade, impedindo usar a sessão de outra pessoa.
 - A escolha da unidade precisava sobreviver à recarga: preferência é validada novamente contra concessões reais.
 - Formulários recuperados precisavam de referências estáveis para novos instrutores: chaves aleatórias compatíveis com a rede HTTP local.
 - Testes antigos contavam caminhos OpenAPI fixos: a verificação agora cobre os contratos obrigatórios, incluindo os novos.
