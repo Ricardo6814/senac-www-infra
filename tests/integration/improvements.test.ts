@@ -56,10 +56,10 @@ describe('Importação de salas/turmas e diagnósticos por UC',()=>{
  it('importa sala com recursos, avisa nome semelhante e exige administrador',async()=>{
   const g=await graph(),code=randomUUID(),csv=`Nome;Identificação;Tipo;Capacidade;Recursos\n${g.room.name};${code};Laboratório;24;Computador|Projetor`;
   const preview=await post('imports/preview',{kind:'rooms',csv});expect(preview.status).toBe(200);expect(preview.body.canConfirm).toBe(true);expect(preview.body.rows[0].warnings.length).toBeGreaterThan(0);
-  expect(await db.room.findUnique({where:{identification:code.toUpperCase()}})).toBeNull();
+  expect(await db.room.findFirst({where:{identification:code.toUpperCase()}})).toBeNull();
   expect((await post('imports/preview',{kind:'rooms',csv},coordinatorCookie)).status).toBe(403);expect((await get('imports/rooms/template',coordinatorCookie)).status).toBe(403);
   expect((await post('imports/confirm',{kind:'rooms',csv,previewToken:preview.body.previewToken})).status).toBe(201);
-  expect(await db.room.findUnique({where:{identification:code.toUpperCase()}})).toMatchObject({type:'LABORATORY',capacity:24,resources:['Computador','Projetor']});
+  expect(await db.room.findFirst({where:{identification:code.toUpperCase()}})).toMatchObject({type:'LABORATORY',capacity:24,resources:['Computador','Projetor']});
  });
  it('importa turmas com curso/sala por código e vínculo automático do coordenador',async()=>{
   const g=await graph(),code=randomUUID(),csv=`Código;Nome;Código do curso;Data inicial;Data final;Turno;Dias da semana;Horário inicial;Horário final;Identificação da sala\n${code};Turma importada;${g.course.code};01/06/2099;30/06/2099;Integral;Seg|Qua|Sex;08:00;12:00;${g.room.identification}`;
