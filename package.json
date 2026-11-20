@@ -19,7 +19,8 @@
     "db:seed": "tsx database/prisma/seed.ts",
     "test:browser": "node tests/browser/completion.cjs",
     "mobile:typecheck": "npm --prefix mobile run typecheck",
-    "mobile:export": "npm --prefix mobile run export"
+    "mobile:export": "npm --prefix mobile run export",
+    "test:registration": "node tests/browser/registration.cjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",

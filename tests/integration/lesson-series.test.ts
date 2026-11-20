@@ -101,9 +101,15 @@ describe('Prévia recorrente consistente e sem gravação',()=>{
  it('retorna sequência incompleta explícita quando o período não comporta a carga',async()=>{
   const g=await graph();const r=await preview(g,{endsOn:day,targetMinutes:360});expect(r.status).toBe(200);expect(r.body).toMatchObject({complete:false,canConfirm:false,planToken:null,proposedMinutes:180,missingMinutes:180});expect(r.body.occurrences).toHaveLength(1);expect(await db.lesson.count({where:{assignmentId:g.assignment.id}})).toBe(0);
  });
- it('limita a cem aulas e informa carga ausente sem oferecer confirmação parcial',async()=>{
-  const g=await graph(10000);const r=await preview(g,{startsOn:'2095-01-01',endsOn:'2095-12-31',startMinute:1140,endMinute:1200,targetMinutes:6060});expect(r.status).toBe(200);expect(r.body.occurrences).toHaveLength(100);expect(r.body).toMatchObject({complete:false,canConfirm:false,planToken:null,proposedMinutes:6000,missingMinutes:60});
- });
+ it('confirma 360 horas em 120 aulas atomicamente e impede confirmação repetida',async()=>{
+  const g=await graph(21600);
+  const p=await plan(g,{startsOn:'2095-01-01',endsOn:'2095-12-31',startMinute:1140,endMinute:1320,targetMinutes:21600});
+  expect(p.occurrences).toHaveLength(120);
+  const result=await confirm(p.planToken);expect(result.status).toBe(201);expect(result.body.count).toBe(120);expect(result.body.totalMinutes).toBe(21600);
+  expect(await db.lesson.count({where:{assignmentId:g.assignment.id}})).toBe(120);
+  expect((await confirm(p.planToken)).status).toBe(409);
+  expect(await db.lesson.count({where:{assignmentId:g.assignment.id}})).toBe(120);
+ },60000);
  it('não permite carga adicional superior ao restante, incluindo rascunhos na reserva',async()=>{
   const g=await graph(360);await persisted(g,'DRAFT');const r=await preview(g,{targetMinutes:200});expect(r.status).toBe(422);expect(await db.lesson.count({where:{assignmentId:g.assignment.id}})).toBe(1);
  });

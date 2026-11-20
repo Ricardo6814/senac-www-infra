@@ -1,0 +1,74 @@
+name: Integração SENAC
+on:
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - 'package*.json'
+      - '*tsconfig*.json'
+      - 'vitest*.ts'
+      - 'tests/unit/**'
+      - 'tests/integration/**'
+      - 'tests/browser/**'
+      - 'ci/sources/**'
+      - 'integration-manifest.json'
+      - 'scripts/snapshot-ci.py'
+      - '.github/workflows/integracao.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integracao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_DB: senac_www_test
+          POSTGRES_USER: senac
+          POSTGRES_PASSWORD: integration-only
+        ports: ['55432:5432']
+        options: --health-cmd "pg_isready -U senac" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://senac:integration-only@localhost:55432/senac_www_test
+      JWT_SECRET: integration-only-secret-at-least-32-characters
+      APP_ORIGIN: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Obter componentes privados nas revisões integradas
+        env:
+          GH_TOKEN: ${{ secrets.SENAC_REPOS_TOKEN }}
+        run: |
+          if [ -n "$GH_TOKEN" ]; then
+            bash scripts/bootstrap-repositorios.sh
+          else
+            python3 scripts/snapshot-ci.py extract
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar verificadores reais de PDF
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          python -m pip install PyMuPDF==1.26.7
+      - run: npm ci
+      - run: npm --prefix mobile ci --ignore-scripts
+      - run: npm run mobile:typecheck
+      - run: npm run db:generate
+      - run: npm run db:migrate
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:integration
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:registration
+      - run: npm run test:browser
+      - name: Validar Compose
+        env:
+          POSTGRES_PASSWORD: integration-only
+        run: docker compose config --quiet

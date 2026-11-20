@@ -270,3 +270,68 @@ describe('Carga horária calculada e equivalência acadêmica',()=>{
   const r=await get('workload?pageSize=1');expect(r.body.lessonHourMinutes).toBe(50);
  });
 });
+
+describe('Editar e excluir vínculos pela carga horária',()=>{
+ const snapshot=(g:Graph)=>({previousExpectedMinutes:g.assignment.workloadMinutes,previousInstructorId:g.instructor.id});
+ const remove=(g:Graph,cookie=adminCookie,body:object=snapshot(g))=>request(app).delete(`/api/v1/workload/${g.assignment.id}`).set('Origin',origin).set('Cookie',cookie).send(body);
+ it('corrige vínculo de 1 h para a carga informada sem mudar UC, curso ou aulas',async()=>{
+  const g=await graph(undefined,coordinator.id,60),r=await patch(`workload/${g.assignment.id}`,{...snapshot(g),expectedMinutes:1200,instructorId:g.instructor.id},coordinatorCookie);expect(r.status).toBe(200);
+  const row=(await get(`workload?classId=${g.group.id}`,coordinatorCookie)).body.items[0];expect(row).toMatchObject({expectedMinutes:1200,plannedMinutes:0,canEdit:true,canDelete:true,maximumMinutes:3600});
+  expect((await db.curricularUnit.findUniqueOrThrow({where:{id:g.unit.id}})).workloadMinutes).toBe(3600);expect(await db.lesson.count({where:{assignmentId:g.assignment.id}})).toBe(0);
+  expect(await db.auditLog.count({where:{entityId:g.assignment.id,action:'WORKLOAD_UPDATED'}})).toBe(1);
+ });
+ it('respeita escopo e impede que instrutores editem/excluam',async()=>{
+  const g=await graph(instructorUser.id,coordinator.id,60),input={...snapshot(g),expectedMinutes:120,instructorId:g.instructor.id};
+  expect((await patch(`workload/${g.assignment.id}`,input,instructorCookie)).status).toBe(403);expect((await remove(g,instructorCookie)).status).toBe(403);
+  expect((await patch(`workload/${g.assignment.id}`,input,outsiderCookie)).status).toBe(403);expect((await remove(g,outsiderCookie)).status).toBe(403);
+  const row=(await get(`workload?classId=${g.group.id}`,instructorCookie)).body.items[0];expect(row).toMatchObject({canEdit:false,canDelete:false,canChangeInstructor:false});expect(row.maximumMinutes).toBeUndefined();
+ });
+ it('recusa carga inválida, acima da UC/curso ou menor que a já planejada',async()=>{
+  const g=await graph(undefined,undefined,60),input={...snapshot(g),instructorId:g.instructor.id};
+  for(const expectedMinutes of [0,-1,1.5,3601])expect((await patch(`workload/${g.assignment.id}`,{...input,expectedMinutes})).status).toBe(422);
+  await db.course.update({where:{id:g.course.id},data:{workloadMinutes:90}});expect((await patch(`workload/${g.assignment.id}`,{...input,expectedMinutes:120})).status).toBe(422);
+  await db.course.update({where:{id:g.course.id},data:{workloadMinutes:7200}});await persisted(g);expect((await patch(`workload/${g.assignment.id}`,{...input,expectedMinutes:30})).status).toBe(409);
+  expect((await db.classCurricularUnit.findUniqueOrThrow({where:{id:g.assignment.id}})).workloadMinutes).toBe(60);
+ });
+ it('troca instrutor apenas sem aulas e mantém exigência de habilitação',async()=>{
+  const g=await graph(undefined,undefined,60),tag=randomUUID(),teacher=await db.instructor.create({data:{name:'Substituto fictício',email:tag+'@example.invalid',expertise:'Teste'}});
+  const input={...snapshot(g),expectedMinutes:60,instructorId:teacher.id};expect((await patch(`workload/${g.assignment.id}`,input)).status).toBe(422);
+  await db.instructorQualification.create({data:{instructorId:teacher.id,curricularUnitId:g.unit.id}});expect((await patch(`workload/${g.assignment.id}`,input)).status).toBe(200);
+  await db.lesson.create({data:{assignmentId:g.assignment.id,classId:g.group.id,instructorId:teacher.id,roomId:g.rooms[0].id,startsAt:new Date(at(g,'19:00')),endsAt:new Date(at(g,'20:00')),status:'CANCELED',canceledReason:'Cancelamento fictício'}});
+  expect((await patch(`workload/${g.assignment.id}`,{previousExpectedMinutes:60,previousInstructorId:teacher.id,expectedMinutes:120,instructorId:g.instructor.id})).status).toBe(409);
+ });
+ it('exclui só o vínculo sem aulas, preserva UC/turma e os demais vínculos',async()=>{
+  const g=await graph(undefined,coordinator.id,60),unit=await db.curricularUnit.create({data:{code:randomUUID(),name:'Outra UC preservada',workloadMinutes:120}});
+  await db.courseCurricularUnit.create({data:{courseId:g.course.id,curricularUnitId:unit.id,executionOrder:2}});await db.instructorQualification.create({data:{instructorId:g.instructor.id,curricularUnitId:unit.id}});
+  const other=await db.classCurricularUnit.create({data:{classId:g.group.id,curricularUnitId:unit.id,instructorId:g.instructor.id,workloadMinutes:120}});
+  expect((await remove(g,coordinatorCookie)).status).toBe(204);expect(await db.classCurricularUnit.findUnique({where:{id:g.assignment.id}})).toBeNull();expect(await db.classCurricularUnit.findUnique({where:{id:other.id}})).not.toBeNull();
+  expect(await db.curricularUnit.findUnique({where:{id:g.unit.id}})).not.toBeNull();expect(await db.class.findUnique({where:{id:g.group.id}})).not.toBeNull();expect(await db.auditLog.count({where:{entityId:g.assignment.id,action:'WORKLOAD_DELETED'}})).toBe(1);
+ });
+ it('não apaga vínculos com aulas, inclusive canceladas, e permite corrigir a carga prevista',async()=>{
+  const g=await graph(undefined,undefined,60);await persisted(g,'CANCELED');const row=(await get(`workload?classId=${g.group.id}`)).body.items[0];expect(row.canDelete).toBe(false);expect(row.deleteBlockedReason).toContain('aulas registradas');
+  expect((await remove(g)).status).toBe(409);expect((await patch(`workload/${g.assignment.id}`,{...snapshot(g),expectedMinutes:120,instructorId:g.instructor.id})).status).toBe(200);expect(await db.lesson.count({where:{assignmentId:g.assignment.id}})).toBe(1);
+ });
+ it('recusa edição/exclusão obsoleta e serializa alterações concorrentes',async()=>{
+  const g=await graph(undefined,undefined,60),input={...snapshot(g),instructorId:g.instructor.id};
+  const results=await Promise.all([patch(`workload/${g.assignment.id}`,{...input,expectedMinutes:120}),patch(`workload/${g.assignment.id}`,{...input,expectedMinutes:180})]);expect(results.map(r=>r.status).sort()).toEqual([200,409]);expect((await remove(g)).status).toBe(409);
+ });
+ it('permite corrigir um vínculo legado sem sobrescrever outro ainda com carga incorreta',async()=>{
+  const g=await graph(undefined,undefined,60),unit=await db.curricularUnit.create({data:{code:randomUUID(),name:'UC legada a corrigir depois',workloadMinutes:600}});
+  await db.courseCurricularUnit.create({data:{courseId:g.course.id,curricularUnitId:unit.id,executionOrder:2}});await db.instructorQualification.create({data:{instructorId:g.instructor.id,curricularUnitId:unit.id}});
+  const other=await db.classCurricularUnit.create({data:{classId:g.group.id,curricularUnitId:unit.id,instructorId:g.instructor.id,workloadMinutes:60}});
+  await db.lesson.create({data:{assignmentId:other.id,classId:g.group.id,instructorId:g.instructor.id,roomId:g.rooms[0].id,startsAt:new Date(at(g,'18:00')),endsAt:new Date(at(g,'21:00')),status:'PUBLISHED'}});
+  expect((await patch(`workload/${g.assignment.id}`,{...snapshot(g),expectedMinutes:600,instructorId:g.instructor.id})).status).toBe(200);
+  expect((await db.classCurricularUnit.findUniqueOrThrow({where:{id:other.id}})).workloadMinutes).toBe(60);
+  expect((await patch(`workload/${other.id}`,{previousExpectedMinutes:60,previousInstructorId:g.instructor.id,expectedMinutes:600,instructorId:g.instructor.id})).status).toBe(200);
+ });
+ it('exige confirmação com valores atuais, Origin e corpo estrito',async()=>{
+  const g=await graph(undefined,undefined,60);expect((await remove(g,adminCookie,{})).status).toBe(422);expect((await remove(g,adminCookie,{...snapshot(g),force:true})).status).toBe(422);
+  expect((await request(app).delete(`/api/v1/workload/${g.assignment.id}`).set('Cookie',adminCookie).send(snapshot(g))).status).toBe(403);
+ });
+ it('permite recuperar equivalência ausente com valor explícito do administrador',async()=>{
+  const previous=await db.systemSettings.findUniqueOrThrow({where:{id:1}});
+  try{await db.systemSettings.delete({where:{id:1}});expect((await get('workload?pageSize=1')).status).toBe(503);expect((await get('settings/academic')).status).toBe(503);
+   expect((await patch('settings/academic',{lessonHourMinutes:50})).status).toBe(200);expect((await get('workload?pageSize=1')).body.lessonHourMinutes).toBe(50);
+  }finally{await db.systemSettings.upsert({where:{id:1},create:{id:1,lessonHourMinutes:previous.lessonHourMinutes,timezone:previous.timezone},update:{lessonHourMinutes:previous.lessonHourMinutes,timezone:previous.timezone}});}
+ });
+});

@@ -49,3 +49,14 @@ O build atual **ainda é integrado**: API e backend compartilham dependências e
 O aplicativo mobile tem repositório independente e é clonado em `mobile/` para facilitar o desenvolvimento integrado. Ele usa Expo/React Native e seu próprio `package-lock.json`, mas não é um serviço do Docker Compose. Os arquivos binários de evidência continuam preservados no repositório original [senac-www](https://github.com/Ricardo6814/senac-www). Os documentos textuais e testes foram copiados para a infraestrutura.
 
 **Atenção:** não execute `docker compose down -v` numa instalação com dados, não publique arquivos `.env` ou certificados e realize backup validado do PostgreSQL antes de migrar uma instalação em uso.
+
+## Atualizar todos os clones
+
+A correção de carga horária (padrão de 1 h, edição e exclusão de vínculos) está distribuída pelos módulos. **Atualize a infraestrutura e os cinco clones antes de reconstruir os serviços.** O bootstrap preserva clones existentes e não executa pull neles. Veja [comandos e compatibilidade](docs/atualizacao-modulos.md) e [uso da carga horária](docs/workload-edit.md).
+## Teste completo de cadastros
+
+O comando `npm run test:registration` verifica o primeiro acesso, contas, UCs/curso, instrutor, salas, turma, disponibilidade, aulas e carga horária pelos formulários reais, em banco temporário separado. Veja [o relatório de 32 cenários](docs/registration-validation.md) antes de executar.
+
+## Reestruturação acadêmica
+
+Consulte [funcionalidades, testes e pendências](docs/resultado-reestruturacao.md) e [operação e atualização das revisões integradas](docs/reestruturacao-academica.md).

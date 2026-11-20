@@ -155,3 +155,9 @@ O primeiro teste é executado em Linux com Python 3 e PowerShell 7 (`pwsh` no PA
 As integrações em `improvements.test.ts`, `dashboard.test.ts` e `push.test.ts` verificam importação de turmas/salas com vínculos/permissões/revalidação, diagnósticos por UC, escopo do instrutor, fila persistente, consentimento, revogação, privacidade, recibos/repetição e concorrência. O transporte Expo é simulado: nenhum token real é utilizado.
 
 O teste de navegador cobre foco do instrutor e detalhes, aviso de duplicidade na importação de laboratório, turma por códigos e diagnóstico de janela incompatível. `npm run mobile:typecheck` e `npm run mobile:export` verificam o JavaScript nativo. Para validar notificações no aparelho, siga [configuração e aceite](instructor-planning-push.md).
+## Correção de carga horária
+
+Integrações de `lesson-lifecycle.test.ts` cobrem edição/exclusão de vínculos, escopo, concorrência, limites acadêmicos, preservação de aulas e de outros vínculos legados, confirmação e recuperação da equivalência. Execute com `academic.test.ts` e `deletion.test.ts` para conferir o validador compartilhado. O teste de navegador acrescenta os fluxos descritos em [carga horária](workload-edit.md).
+## Cadastro completo pelo navegador
+
+`npm run test:registration` parte de uma instalação vazia e cria os registros de negócio pelos formulários, sem seed de cadastros. Requer conexão de controle exclusiva `senac_www_test`, privilégios para banco temporário, build atualizado e Chromium. Confira [cenários, resultado e limitações](registration-validation.md).

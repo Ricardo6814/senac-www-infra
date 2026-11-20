@@ -20,3 +20,10 @@ test-results
 **/*.dump
 **/*.sql.gz
 *.log
+
+**/.git
+**/.env
+**/.env.*
+!**/.env.example
+
+ci/sources/
