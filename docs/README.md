@@ -1,0 +1,13 @@
+# Documentação do SENAC WWW
+
+- [Resultado e verificações](resultado-reestruturacao.md)
+- [Reestruturação acadêmica e operação](reestruturacao-academica.md)
+- [Arquitetura](architecture.md)
+- [Instalação](installation.md)
+- [Autenticação e permissões](authentication.md)
+- [Calendário de aulas](calendar.md)
+- [Banco de dados](database.md)
+- [Backup e restauração](backup.md)
+- [HTTPS](https.md)
+
+Esta pasta é mantida na infraestrutura durante a migração para `senac-www-docs`, preservando links e o histórico. A criação do repositório independente depende das permissões do proprietário no GitHub.

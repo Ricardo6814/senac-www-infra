@@ -56,3 +56,7 @@ A correção de carga horária (padrão de 1 h, edição e exclusão de vínculo
 ## Teste completo de cadastros
 
 O comando `npm run test:registration` verifica o primeiro acesso, contas, UCs/curso, instrutor, salas, turma, disponibilidade, aulas e carga horária pelos formulários reais, em banco temporário separado. Veja [o relatório de 32 cenários](docs/registration-validation.md) antes de executar.
+
+## Reestruturação acadêmica
+
+Consulte [funcionalidades, testes e pendências](docs/resultado-reestruturacao.md) e [operação e atualização das revisões integradas](docs/reestruturacao-academica.md).

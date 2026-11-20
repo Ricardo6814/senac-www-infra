@@ -1,5 +1,6 @@
 import { PrismaClient,type User } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import argon2 from 'argon2';
 import request from 'supertest';
 import { beforeAll,afterAll,beforeEach,describe,it,expect,vi } from 'vitest';
@@ -7,7 +8,8 @@ import { PushService,PushDispatcher } from '../../backend/src/modules/notificati
 import type { Session } from '../../backend/src/modules/auth/types';
 if(!process.env.DATABASE_URL||new URL(process.env.DATABASE_URL).pathname!=='/senac_www_test')throw Error('Use senac_www_test.');
 process.env.NODE_ENV='test';process.env.PUSH_ENABLED='true';process.env.JWT_SECRET='segredo-ficticio-push-integracao-2026-com-32';process.env.APP_ORIGIN='http://localhost:3000';
-const db=new PrismaClient(),users:string[]=[],password='Senha-ficticia-push-2026!',origin=process.env.APP_ORIGIN;
+const controlUrl=process.env.DATABASE_URL!,database='senac_www_test_push_'+randomUUID().replaceAll('-',''),testUrl=new URL(controlUrl);testUrl.pathname='/'+database;
+const control=new PrismaClient({datasources:{db:{url:controlUrl}}}),db=new PrismaClient({datasources:{db:{url:testUrl.toString()}}}),users:string[]=[],password='Senha-ficticia-push-2026!',origin=process.env.APP_ORIGIN;let created=false;
 const service=new PushService(db);
 let app:typeof import('../../api/src/app').app,hash:string;
 const token=()=>`ExpoPushToken[${randomUUID()}]`;
@@ -16,9 +18,9 @@ const session=(u:User):Session=>({user:{id:u.id,name:u.name,email:u.email,role:'
 async function setup(){const user=await account(),t=token();await service.register({token:t,platform:'android'},session(user));const device=await db.pushDevice.findUniqueOrThrow({where:{token:t}});return{user,device,token:t};}
 async function notice(userId:string,extra:object={}){return db.notification.create({data:{userId,title:'Aula atualizada',message:'MOTIVO_PRIVADO_NAO_ENVIAR',...extra}});}
 const gateway=(data:unknown)=>new Response(JSON.stringify({data}),{status:200,headers:{'Content-Type':'application/json'}});
-beforeAll(async()=>{hash=await argon2.hash(password);app=(await import('../../api/src/app')).app;});
+beforeAll(async()=>{await control.$executeRawUnsafe('CREATE DATABASE '+database);created=true;execFileSync(process.execPath,['node_modules/prisma/build/index.js','migrate','deploy','--schema','database/prisma/schema.prisma'],{env:{...process.env,DATABASE_URL:testUrl.toString()},stdio:'pipe',timeout:30000});process.env.DATABASE_URL=testUrl.toString();hash=await argon2.hash(password);app=(await import('../../api/src/app')).app;},60000);
 beforeEach(async()=>{await db.pushDevice.updateMany({where:{userId:{in:users}},data:{enabled:false}});await db.pushDelivery.deleteMany({where:{device:{userId:{in:users}}}});});
-afterAll(async()=>{await db.user.updateMany({where:{id:{in:users}},data:{active:false,tokenVersion:{increment:1}}});await db.$disconnect();await(await import('../../backend/src/database/client')).prisma.$disconnect();});
+afterAll(async()=>{await db.$disconnect();await(await import('../../backend/src/database/client')).prisma.$disconnect();if(created)await control.$executeRawUnsafe('DROP DATABASE '+database+' WITH (FORCE)');await control.$disconnect();process.env.DATABASE_URL=controlUrl;},60000);
 describe('Notificações nativas opt-in',()=>{
  it('exige sessão móvel, valida token e desativa apenas dispositivo próprio',async()=>{
   const u=await account(),login=await request(app).post('/api/v1/auth/mobile/login').send({email:u.email,password});expect(login.status).toBe(200);const bearer='Bearer '+login.body.token,t=token();
@@ -76,7 +78,7 @@ describe('Notificações nativas opt-in',()=>{
  });
  it('limite temporário do provedor mantém a entrega para nova tentativa',async()=>{
   const s=await setup(),n=await notice(s.user.id),fetcher=vi.fn<typeof fetch>().mockResolvedValue(gateway([{status:'error',details:{error:'MessageRateExceeded'}}]));
-  await new PushDispatcher(db,'',fetcher).tick();expect(await db.pushDelivery.findUniqueOrThrow({where:{notificationId_deviceId:{notificationId:n.id,deviceId:s.device.id}}})).toMatchObject({state:'PENDING',attempts:1,errorCode:'RATE_LIMIT'});
+  const worker=new PushDispatcher(db,'',fetcher);await worker.tick();const delivery=await db.pushDelivery.findUniqueOrThrow({where:{notificationId_deviceId:{notificationId:n.id,deviceId:s.device.id}}});expect(delivery).toMatchObject({state:'PENDING',attempts:1,errorCode:'RATE_LIMIT'});expect(delivery.nextAttemptAt.getTime()).toBeGreaterThan(Date.now());await worker.tick();expect(fetcher).toHaveBeenCalledTimes(1);
   expect((await db.pushDevice.findUniqueOrThrow({where:{id:s.device.id}})).enabled).toBe(true);
  });
  it('troca de conta no aparelho não entrega avisos do usuário anterior',async()=>{

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "description": "Revisões testadas em conjunto. Branches de revisão preservam main estável.",
+  "modules": {
+    "frontend": {
+      "repository": "Ricardo6814/senac-www-front",
+      "revision": "dd02930d43a19e76c636d30703a923323e991464"
+    },
+    "backend": {
+      "repository": "Ricardo6814/senac-www-back",
+      "revision": "98ae7353ade24dbead23d355ead0c4b2b9a80ecc"
+    },
+    "api": {
+      "repository": "Ricardo6814/senac-www-api",
+      "revision": "fc30595d070ca750586c4947d0ccf9e9f072eaa3"
+    },
+    "database": {
+      "repository": "Ricardo6814/senac-www-database",
+      "revision": "c7e5ab7069ffa0c550fb909b6e3fe5d499270614"
+    },
+    "mobile": {
+      "repository": "Ricardo6814/senac-www-mobile",
+      "revision": "afcdb50fcaa0360e97dfc8b41253fe26e87f5b28"
+    }
+  }
+}

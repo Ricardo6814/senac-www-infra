@@ -40,3 +40,6 @@ api/
 backend/
 frontend/
 database/
+
+# Estado local de troca de revisões dos clones
+.integration-last-state.json
