@@ -43,3 +43,7 @@ database/
 
 # Estado local de troca de revisões dos clones
 .integration-last-state.json
+
+# Configurações locais de ferramentas
+.npmrc
+.venv/

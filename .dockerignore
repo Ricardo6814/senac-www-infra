@@ -27,3 +27,6 @@ test-results
 !**/.env.example
 
 ci/sources/
+
+**/.npmrc
+**/.venv

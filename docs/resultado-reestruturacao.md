@@ -13,7 +13,7 @@
 
 ## Organização e arquivos
 
-Os seis repositórios existentes mantêm seus nomes, históricos e branches. API e backend continuam no mesmo processo; o backend é biblioteca de domínio, sem divisão HTTP artificial. O manifesto fixa commits e a CI confere snapshots privados de aproximadamente 300 KB gerados desses commits. Isso permite testes sem PAT entre repositórios privados. O bootstrap de instalações continua clonando repositórios Git reais.
+Os seis repositórios existentes mantêm seus nomes, históricos e branches. Cada módulo tem proteção própria de arquivos locais, credenciais e artefatos gerados, preservando exemplos e migrations. API e backend continuam no mesmo processo; o backend é biblioteca de domínio, sem divisão HTTP artificial. O manifesto fixa commits e a CI confere snapshots privados de aproximadamente 300 KB gerados desses commits. Isso permite testes sem PAT entre repositórios privados. O bootstrap de instalações continua clonando repositórios Git reais.
 
 | Repositório | Principais alterações |
 |---|---|
@@ -40,7 +40,7 @@ Nenhuma migration nova foi necessária. Os minutos inteiros, tabelas, chaves, v�
 | Cadastros completos no Chromium | 36 cenários locais, com criação pela interface, verificação no banco, contrastes e desktop/celular |
 | Suíte de conclusão no Chromium | 30 cenários locais e na CI |
 | App nativo | Typecheck aprovado; autenticação Bearer e restrições de perfil verificadas na API |
-| Snapshots da CI | 213 arquivos comparados com os commits; adulteração e sobrescrita recusadas |
+| Snapshots da CI | 217 arquivos comparados com os commits; adulteração e sobrescrita recusadas |
 | Atualizador de revisões | Plano validado e recusa de clone com arquivo local comprovada |
 | Docker em ambiente descartável da CI | Build e inicialização de quatro serviços, CRUD pelo Nginx, 120 aulas, filtros, conflitos, PDF, autenticação nativa, backup e restauração isolada |
 | Persistência Docker | Containers removidos/recriados sem remover o volume; login e resumo de 360 h/120 aulas preservados |
