@@ -8,7 +8,7 @@ Consulte [os oito fluxos, permissões, limites e atualização](usabilidade-regi
 
 ## Repositórios e arquivos principais
 
-- `Ricardo6814/senac-www-front`: `c69981c7b0fe3a81570e59167e659749689cdf77`.
+- `Ricardo6814/senac-www-front`: `ed50557000b2089b540dafa405d4fe8242f766f2`.
 - `Ricardo6814/senac-www-back`: `fa7ba14cbef6f2828d45d9ec8a1169eb2eec750f`.
 - `Ricardo6814/senac-www-api`: `08b542a31ac0f04493356ac8791bbb84acdf42f4`.
 - `Ricardo6814/senac-www-database`: `82a7e55f5f4c593fdf2485ec818e49c9fcb178e3`.
