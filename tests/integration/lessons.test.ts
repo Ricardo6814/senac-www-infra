@@ -17,9 +17,9 @@ let hash: string;
 let admin: User, coordinator: User, outsider: User, instructorUser: User, unlinkedUser: User;
 let adminCookie: string, coordinatorCookie: string, outsiderCookie: string, instructorCookie: string, unlinkedCookie: string;
 let scoped: Awaited<ReturnType<typeof graph>>;
-const start = '2090-06-10T19:00:00-03:00';
-const end = '2090-06-10T20:00:00-03:00';
-const date = '2090-06-10';
+const start = '2090-06-09T19:00:00-03:00';
+const end = '2090-06-09T20:00:00-03:00';
+const date = '2090-06-09';
 const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
 const range = 'start=2090-06-01T00%3A00%3A00-03%3A00&end=2090-07-01T00%3A00%3A00-03%3A00';
 function get(path: string, cookie = adminCookie) { return request(app).get(`/api/v1/${path}`).set('Cookie', cookie); }
@@ -103,7 +103,7 @@ describe('Calendário e publicação de aulas', () => {
   });
   it('lista por interseção e filtros, incluindo aula iniciada antes do intervalo', async () => {
     const g=await graph(); const l=await persisted(g);
-    const response=await get(`lessons?start=2090-06-10T19%3A30%3A00-03%3A00&end=2090-06-10T20%3A30%3A00-03%3A00&classId=${g.classes[0].id}&courseId=${g.course.id}&instructorId=${g.instructors[0].id}&roomId=${g.rooms[0].id}&pageSize=1`);
+    const response=await get(`lessons?start=2090-06-09T19%3A30%3A00-03%3A00&end=2090-06-09T20%3A30%3A00-03%3A00&classId=${g.classes[0].id}&courseId=${g.course.id}&instructorId=${g.instructors[0].id}&roomId=${g.rooms[0].id}&pageSize=1`);
     expect(response.status).toBe(200);expect(response.body.total).toBe(1);expect(response.body.items[0].id).toBe(l.id);
     expect((await get(`lessons/${l.id}`)).body.item.id).toBe(l.id);
   });
@@ -116,7 +116,7 @@ describe('Calendário e publicação de aulas', () => {
     expect(options.body.items.some((i:{id:string})=>i.id===scoped.classes[0].id)).toBe(true);expect(options.body.items.some((i:{id:string})=>i.id===scoped.classes[1].id)).toBe(false);
   });
   it('agenda própria do instrutor não exibe rascunhos nem outros instrutores', async () => {
-    const draft=await persisted(scoped,0,0,0,'DRAFT','2090-06-11T19:00:00-03:00','2090-06-11T20:00:00-03:00');
+    const draft=await persisted(scoped,0,0,0,'DRAFT','2090-06-10T19:00:00-03:00','2090-06-10T20:00:00-03:00');
     const response=await get(`lessons?${range}&courseId=${scoped.course.id}`,instructorCookie);
     expect(response.status).toBe(200);expect(response.body.items.length).toBeGreaterThan(0);
     for(const item of response.body.items){expect(item.instructorId).toBe(scoped.instructors[0].id);expect(item.status).not.toBe('DRAFT');expect(item.canPublish).toBe(false);}
@@ -144,7 +144,7 @@ describe('Validação transacional de agendamentos', () => {
   });
   it('permite aulas consecutivas e libera o horário de uma aula cancelada', async () => {
     const g=await graph();await persisted(g);
-    expect((await post('lessons',lessonInput(g,0,0,0,{startsAt:end,endsAt:'2090-06-10T21:00:00-03:00'}))).status).toBe(201);
+    expect((await post('lessons',lessonInput(g,0,0,0,{startsAt:end,endsAt:'2090-06-09T21:00:00-03:00'}))).status).toBe(201);
     const h=await graph();await persisted(h,0,0,0,'CANCELED');expect((await post('lessons',lessonInput(h))).status).toBe(201);
   });
   it('uma reserva concorrente de recurso confirma apenas uma aula', async () => {
@@ -153,7 +153,7 @@ describe('Validação transacional de agendamentos', () => {
   });
   it('a carga horária também é protegida em concorrência entre horários diferentes', async () => {
     const g=await graph();await db.classCurricularUnit.update({where:{id:g.assignments[0][0].id},data:{workloadMinutes:60}});
-    const results=await Promise.all([post('lessons',lessonInput(g)),post('lessons',lessonInput(g,0,0,0,{startsAt:'2090-06-10T20:00:00-03:00',endsAt:'2090-06-10T21:00:00-03:00'}))]);
+    const results=await Promise.all([post('lessons',lessonInput(g)),post('lessons',lessonInput(g,0,0,0,{startsAt:'2090-06-09T20:00:00-03:00',endsAt:'2090-06-09T21:00:00-03:00'}))]);
     expect(results.map(r=>r.status).sort()).toEqual([201,409]);expect(await db.lesson.count({where:{assignmentId:g.assignments[0][0].id}})).toBe(1);
   });
   it('não revela turma ou aula conflitante fora do escopo do coordenador', async () => {
@@ -187,13 +187,13 @@ describe('Validação transacional de agendamentos', () => {
     const h=await graph();await db.courseCurricularUnit.deleteMany({where:{courseId:h.course.id,curricularUnitId:h.units[0].id}});expect((await post('lessons',lessonInput(h))).status).toBe(409);
   });
   it('valida datas, dias e horário da turma no fuso institucional', async () => {
-    const g=await graph();await db.class.update({where:{id:g.classes[0].id},data:{startDate:new Date('2090-06-11Z')}});conflict(await post('lessons',lessonInput(g)),'CLASS_DATES');
+    const g=await graph();await db.class.update({where:{id:g.classes[0].id},data:{startDate:new Date('2090-06-10Z')}});conflict(await post('lessons',lessonInput(g)),'CLASS_DATES');
     const h=await graph();await db.class.update({where:{id:h.classes[0].id},data:{weekdays:[(weekday+1)%7]}});conflict(await post('lessons',lessonInput(h)),'WEEKDAY');
     const j=await graph();await db.class.update({where:{id:j.classes[0].id},data:{defaultStartMinute:1200}});conflict(await post('lessons',lessonInput(j)),'HOURS');
   });
   it('permite fim à meia-noite, mas recusa aula que atravessa o dia local', async () => {
-    const g=await graph();expect((await post('lessons',lessonInput(g,0,0,0,{startsAt:'2090-06-10T23:00:00-03:00',endsAt:'2090-06-11T00:00:00-03:00'}))).status).toBe(201);
-    const h=await graph();expect((await post('lessons',lessonInput(h,0,0,0,{startsAt:'2090-06-10T23:00:00-03:00',endsAt:'2090-06-11T01:00:00-03:00'}))).status).toBe(422);
+    const g=await graph();expect((await post('lessons',lessonInput(g,0,0,0,{startsAt:'2090-06-09T23:00:00-03:00',endsAt:'2090-06-10T00:00:00-03:00'}))).status).toBe(201);
+    const h=await graph();expect((await post('lessons',lessonInput(h,0,0,0,{startsAt:'2090-06-09T23:00:00-03:00',endsAt:'2090-06-10T01:00:00-03:00'}))).status).toBe(422);
   });
   it('revalida o rascunho antes de publicar após alteração da disponibilidade', async () => {
     const g=await graph();const draft=await persisted(g,0,0,0,'DRAFT');await db.instructorAvailability.deleteMany({where:{instructorId:g.instructors[0].id}});
@@ -213,12 +213,12 @@ describe('Calendário acadêmico e preservação das aulas', () => {
   });
   it('um bloqueio prevalece sobre dia especial liberado e preserva aulas existentes', async () => {
     const g=await graph();const existing=await persisted(g);const special=await block(true);const blocked=await block(false);
-    try { conflict(await post('lessons',lessonInput(g,0,0,0,{startsAt:end,endsAt:'2090-06-10T21:00:00-03:00'})),'ACADEMIC_BLOCK');expect(await db.lesson.findUniqueOrThrow({where:{id:existing.id}})).toEqual(existing); }
+    try { conflict(await post('lessons',lessonInput(g,0,0,0,{startsAt:end,endsAt:'2090-06-09T21:00:00-03:00'})),'ACADEMIC_BLOCK');expect(await db.lesson.findUniqueOrThrow({where:{id:existing.id}})).toEqual(existing); }
     finally {await db.academicCalendar.deleteMany({where:{id:{in:[special.id,blocked.id]}}});}
   });
   it('dia especial permite atividade fora dos dias habituais, sem ignorar horários', async () => {
     const g=await graph();await db.class.update({where:{id:g.classes[0].id},data:{weekdays:[(weekday+1)%7],defaultStartMinute:1140,defaultEndMinute:1200}});const special=await block(true);
-    try { expect((await post('lessons',lessonInput(g))).status).toBe(201);conflict(await post('lessons',lessonInput(g,0,0,0,{startsAt:end,endsAt:'2090-06-10T21:00:00-03:00'})),'HOURS'); }
+    try { expect((await post('lessons',lessonInput(g))).status).toBe(201);conflict(await post('lessons',lessonInput(g,0,0,0,{startsAt:end,endsAt:'2090-06-09T21:00:00-03:00'})),'HOURS'); }
     finally {await db.academicCalendar.delete({where:{id:special.id}});}
   });
   it('salvar bloqueio alerta e não cancela aula futura', async () => {
@@ -232,4 +232,25 @@ describe('Calendário acadêmico e preservação das aulas', () => {
     try {conflict(await post(`lessons/${draft.id}/publish`,{version:draft.version}),'ACADEMIC_BLOCK');expect((await db.lesson.findUniqueOrThrow({where:{id:draft.id}})).status).toBe('DRAFT');}
     finally {await db.academicCalendar.delete({where:{id:blocked.id}});}
   });
+});
+
+// Os gráficos deste arquivo incluem grades legadas com sete dias, de propósito.
+describe('Unidade fechada no fim de semana',()=>{
+ it.each(['2090-06-10','2090-06-11'])('recusa nova aula em %s sem alterar dados legados',async day=>{
+  const g=await graph();const before=await db.instructorAvailability.findMany({where:{instructorId:g.instructors[0].id}});const special=await block(true,day);
+  try{
+  const response=await post('lessons',lessonInput(g,0,0,0,{startsAt:day+'T19:00:00-03:00',endsAt:day+'T20:00:00-03:00'}));
+  expect(response.status).toBe(422);expect(JSON.stringify(response.body)).toContain('segunda a sexta');
+  expect(await db.lesson.count({where:{classId:g.classes[0].id}})).toBe(0);expect(await db.instructorAvailability.findMany({where:{instructorId:g.instructors[0].id}})).toEqual(before);
+  }finally{await db.academicCalendar.delete({where:{id:special.id}});}
+ });
+ it('usa o dia civil de Brasília, não o dia UTC, para recusar o domingo',async()=>{
+  const g=await graph();expect((await post('lessons',lessonInput(g,0,0,0,{startsAt:'2090-06-12T02:00:00Z',endsAt:'2090-06-12T02:30:00Z'}))).status).toBe(422);
+ });
+ it('mantém a consulta de aulas antigas no fim de semana e bloqueia nova publicação',async()=>{
+  const g=await graph();const old=await persisted(g,0,0,0,'DRAFT','2090-06-10T19:00:00-03:00','2090-06-10T20:00:00-03:00');
+  const listed=await get(`lessons?${range}&classId=${g.classes[0].id}`);expect(listed.status).toBe(200);expect(listed.body.items.some((item:{id:string})=>item.id===old.id)).toBe(true);
+  expect((await post(`lessons/${old.id}/publish`,{version:old.version})).status).toBe(422);expect(await db.lesson.findUniqueOrThrow({where:{id:old.id}})).toEqual(old);
+ });
+
 });

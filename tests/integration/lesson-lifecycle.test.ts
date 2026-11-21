@@ -34,7 +34,8 @@ async function login(user:User){
 }
 async function graph(linkedUserId?:string,coordId?:string,workloadMinutes=600){
  const tag=randomUUID();
- const day=new Date(Date.UTC(2092,0,1+sequence++)).toISOString().slice(0,10);
+ let candidate:Date;do{candidate=new Date(Date.UTC(2092,0,1+sequence++));}while(candidate.getUTCDay()===0||candidate.getUTCDay()===6);
+ const day=candidate.toISOString().slice(0,10);
  const course=await db.course.create({data:{code:tag,name:'Curso fictício de alterações',modality:'Presencial',workloadMinutes:7200}});
  const unit=await db.curricularUnit.create({data:{code:tag,name:'UC fictícia de alterações',workloadMinutes:3600}});
  await db.courseCurricularUnit.create({data:{courseId:course.id,curricularUnitId:unit.id,executionOrder:1}});

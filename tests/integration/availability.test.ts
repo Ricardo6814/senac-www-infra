@@ -17,10 +17,10 @@ let hash: string;
 let admin: User, otherAdmin: User, coordinator: User, outsider: User, instructorUser: User, unlinked: User;
 let adminCookie: string, otherAdminCookie: string, coordinatorCookie: string, outsiderCookie: string, instructorCookie: string, unlinkedCookie: string;
 let graph: Awaited<ReturnType<typeof createGraph>>;
-const startsAt = '2090-06-10T18:30:00-03:00';
-const endsAt = '2090-06-10T21:30:00-03:00';
+const startsAt = '2090-06-08T18:30:00-03:00';
+const endsAt = '2090-06-08T21:30:00-03:00';
 const secretNote = 'Observação clínica fictícia reservada para o teste de privacidade';
-const weekday = new Date('2090-06-10T12:00:00Z').getUTCDay();
+const weekday = new Date('2090-06-08T12:00:00Z').getUTCDay();
 const weeklyPath = () => `instructors/${graph.instructor.id}/availability`;
 function get(path: string, cookie = adminCookie) { return request(app).get(`/api/v1/${path}`).set('Cookie', cookie); }
 function post(path: string, body: object, cookie = adminCookie) { return request(app).post(`/api/v1/${path}`).set('Origin', origin).set('Cookie', cookie).send(body); }
@@ -40,7 +40,7 @@ async function login(user: User) {
   const cookie = cookies.find(value => value.startsWith('senac_session='));
   expect(cookie).toBeDefined(); return cookie!.split(';', 1)[0];
 }
-async function createGraph(accountId?: string, coordinatorId?: string, date = '2090-06-10', overnight = false) {
+async function createGraph(accountId?: string, coordinatorId?: string, date = '2090-06-08', overnight = false) {
   const tag = randomUUID();
   const course = await db.course.create({ data: { code: tag, name: 'Curso fictício de disponibilidade', modality: 'Presencial', workloadMinutes: 7200 } });
   const unit = await db.curricularUnit.create({ data: { code: tag, name: 'UC fictícia de disponibilidade', workloadMinutes: 3600 } });
@@ -49,7 +49,7 @@ async function createGraph(accountId?: string, coordinatorId?: string, date = '2
   const room = await db.room.create({ data: { name: 'Sala fictícia de disponibilidade', identification: tag, type: 'CLASSROOM', capacity: 20, resources: [] } });
   const classes = await Promise.all([0, 1].map(n => db.class.create({ data: { code: `${tag}-${n}`, name: `Turma fictícia ${n}`, courseId: course.id, startDate: new Date('2089-01-01Z'), endDate: new Date('2091-12-31Z'), shift: 'Noturno', weekdays: [weekday], defaultStartMinute: 1140, defaultEndMinute: 1320, roomId: room.id, ...(coordinatorId && n === 0 ? { coordinators: { create: { userId: coordinatorId } } } : {}) } })));
   const assignments = await Promise.all(classes.map(group => db.classCurricularUnit.create({ data: { classId: group.id, curricularUnitId: unit.id, instructorId: instructor.id, workloadMinutes: 3600 } })));
-  const times = overnight ? [[`${date}T23:00:00-03:00`, '2090-06-12T01:00:00-03:00']] : [[`${date}T19:00:00-03:00`, `${date}T20:00:00-03:00`], [`${date}T20:00:00-03:00`, `${date}T21:00:00-03:00`]];
+  const times = overnight ? [[`${date}T23:00:00-03:00`, `${new Date(Date.parse(date+'T00:00:00Z')+86400000).toISOString().slice(0,10)}T01:00:00-03:00`]] : [[`${date}T19:00:00-03:00`, `${date}T20:00:00-03:00`], [`${date}T20:00:00-03:00`, `${date}T21:00:00-03:00`]];
   const lessons = await Promise.all(times.map(([start, end], index) => db.lesson.create({ data: { assignmentId: assignments[index].id, classId: classes[index].id, instructorId: instructor.id, roomId: room.id, startsAt: new Date(start), endsAt: new Date(end), status: 'PUBLISHED' } })));
   const canceled = await db.lesson.create({ data: { assignmentId: assignments[0].id, classId: classes[0].id, instructorId: instructor.id, roomId: room.id, startsAt: new Date(`${date}T19:15:00-03:00`), endsAt: new Date(`${date}T19:30:00-03:00`), status: 'CANCELED', canceledReason: 'Teste fictício' } });
   const historical = await db.lesson.create({ data: { assignmentId: assignments[0].id, classId: classes[0].id, instructorId: instructor.id, roomId: room.id, startsAt: new Date('2020-06-10T19:00:00-03:00'), endsAt: new Date('2020-06-10T20:00:00-03:00'), status: 'PUBLISHED' } });
@@ -118,8 +118,8 @@ describe('Disponibilidade semanal e autorização', () => {
     expect(await db.lesson.findMany({ where: { instructorId: graph.instructor.id }, orderBy: { id: 'asc' } })).toEqual(before);
   });
   it('cobre corretamente uma aula que atravessa meia-noite no fuso de São Paulo', async () => {
-    const g = await createGraph(undefined, undefined, '2090-06-11', true);
-    const day = new Date('2090-06-11T12:00:00Z').getUTCDay();
+    const g = await createGraph(undefined, undefined, '2090-06-08', true);
+    const day = new Date('2090-06-08T12:00:00Z').getUTCDay();
     const complete = [{ weekday: day, startMinute: 1380, endMinute: 1440 }, { weekday: (day + 1) % 7, startMinute: 0, endMinute: 60 }];
     const covered = await put(`instructors/${g.instructor.id}/availability`, { periods: complete });
     expect(covered.status).toBe(200);
@@ -225,8 +225,8 @@ describe('Solicitações de indisponibilidade e revisão', () => {
     expect(saved.reviewedAt).not.toBeNull();
   });
   it('considera os limites exclusivos de sobreposição', async () => {
-    const endsBefore = await post(`instructors/${graph.instructor.id}/unavailability`, requestInput({ startsAt: '2090-06-10T18:00:00-03:00', endsAt: '2090-06-10T19:00:00-03:00' }), instructorCookie);
-    const startsAfter = await post(`instructors/${graph.instructor.id}/unavailability`, requestInput({ startsAt: '2090-06-10T21:00:00-03:00', endsAt: '2090-06-10T22:00:00-03:00' }), instructorCookie);
+    const endsBefore = await post(`instructors/${graph.instructor.id}/unavailability`, requestInput({ startsAt: '2090-06-08T18:00:00-03:00', endsAt: '2090-06-08T19:00:00-03:00' }), instructorCookie);
+    const startsAfter = await post(`instructors/${graph.instructor.id}/unavailability`, requestInput({ startsAt: '2090-06-08T21:00:00-03:00', endsAt: '2090-06-08T22:00:00-03:00' }), instructorCookie);
     expect(endsBefore.status).toBe(201); expect(startsAfter.status).toBe(201);
     expect(endsBefore.body.affectedCount).toBe(0); expect(startsAfter.body.affectedCount).toBe(0);
   });
@@ -238,7 +238,7 @@ describe('Solicitações de indisponibilidade e revisão', () => {
     expect(JSON.stringify(response.body)).not.toMatch(/passwordHash|tokenVersion/);
   });
   it('rejeita payload com autoaprovação, timestamps sem fuso ou motivo inválido', async () => {
-    for (const body of [requestInput({ status: 'APPROVED' }), requestInput({ requestedById: admin.id }), requestInput({ startsAt: '2090-06-10T18:30:00' }), requestInput({ endsAt: '2090-06-10T17:00:00-03:00' }), requestInput({ reason: 'INVALID' })]) {
+    for (const body of [requestInput({ status: 'APPROVED' }), requestInput({ requestedById: admin.id }), requestInput({ startsAt: '2090-06-08T18:30:00' }), requestInput({ endsAt: '2090-06-08T17:00:00-03:00' }), requestInput({ reason: 'INVALID' })]) {
       expect((await post(`instructors/${graph.instructor.id}/unavailability`, body, instructorCookie)).status).toBe(422);
     }
     expect((await get(`unavailability/${randomUUID()}`)).status).toBe(404);

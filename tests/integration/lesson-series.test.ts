@@ -37,7 +37,7 @@ async function graph(workloadMinutes=600,coordId?:string,userId?:string){
  return{course,unit,instructor,room,group,assignment};
 }
 type Graph=Awaited<ReturnType<typeof graph>>;
-function input(g:Graph,extra:Record<string,unknown>={}){return {assignmentId:g.assignment.id,roomId:g.room.id,startsOn:day,endsOn:addDay(day,13),weekdays:[0,1,2,3,4,5,6],startMinute:1140,endMinute:1320,targetMinutes:360,...extra};}
+function input(g:Graph,extra:Record<string,unknown>={}){return {assignmentId:g.assignment.id,roomId:g.room.id,startsOn:day,endsOn:addDay(day,13),weekdays:[1,2,3,4,5],startMinute:1140,endMinute:1320,targetMinutes:360,...extra};}
 async function preview(g:Graph,extra:Record<string,unknown>={},cookie=adminCookie){return post('lessons/series/preview',input(g,extra),cookie);}
 async function plan(g:Graph,extra:Record<string,unknown>={},cookie=adminCookie){const r=await preview(g,extra,cookie);expect(r.status).toBe(200);expect(r.body.canConfirm).toBe(true);expect(typeof r.body.planToken).toBe('string');return r.body as {previewId:string;planToken:string;occurrences:{date:string;startsAt:string;endsAt:string;durationMinutes:number}[];expiresAt:string};}
 function confirm(planToken:string,status:'DRAFT'|'PUBLISHED'='DRAFT',cookie=adminCookie){return post('lessons/series/confirm',{planToken,status},cookie);}
