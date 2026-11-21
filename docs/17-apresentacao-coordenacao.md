@@ -147,7 +147,7 @@ flowchart LR
 | --- | --- | --- |
 | 0:00–0:40 | Entrar como Ana; selecionar unidade DEMO; abrir Início e data 01/03/2027 | “Esta é a visão da coordenação. A unidade e o perfil delimitam o que posso consultar e alterar. Os indicadores vêm das aulas e solicitações cadastradas.” |
 | 0:40–1:30 | Turmas → central da A → UCs e instrutores | “Aqui reúno responsáveis e carga horária da turma. Não preciso abrir várias telas para identificar o que ainda falta planejar.” |
-| 1:30–2:30 | Calendário → mostrar A1 e B1 corrigida; se ensaiado, executar a tentativa B1 em Lab01 sem persistir | “As duas turmas podem ter aula no mesmo horário, mas não ocupar o mesmo laboratório. Quando há conflito, o sistema bloqueia a gravação; a coordenação escolhe outra opção.” |
+| 1:30–2:30 | Calendário → mostrar A1 e B1 corrigida; exibir evidência identificada do ensaio da recusa no Lab01, sem tentar cadastrar B1 novamente | “As duas turmas podem ter aula no mesmo horário, mas não ocupar o mesmo laboratório. Quando há conflito, o sistema bloqueia a gravação; a coordenação escolhe outra opção.” |
 | 2:30–3:30 | Abrir ausência aprovada e A2 remarcada → histórico | “Uma ausência não desaparece na conversa. Ela fica registrada; a coordenação decide a remarcação, e o histórico preserva o que mudou.” |
 | 3:30–4:30 | Relatórios → Horário semanal por turma → A → 01/03–07/03/2027 → Gerar prévia → Visualizar PDF | “A mesma programação pode ser consultada e distribuída em documento, respeitando o acesso e o período selecionado.” |
 | 4:30–5:00 | Voltar ao saldo da A | “A proposta é reduzir retrabalho e tornar pendências visíveis. O próximo passo é validar estas tarefas com a equipe, medir tempo e dificuldades e decidir a adoção com segurança.” |
@@ -166,11 +166,13 @@ Se o conflito exigir preenchimento demorado, mostre uma evidência do ensaio ide
 | 12–14 min | F21: gerar prévia e PDF do horário semanal; CSV se houver tempo | “A coordenação consulta a programação e produz um documento para comunicação.” |
 | 14–15 min | F24: agenda de João no celular; fechamento | “O instrutor acompanha o que já foi publicado. Vamos homologar com a equipe antes de ampliar o uso.” |
 
-Nesse percurso, A2 e a solicitação devem estar preparadas; não cadastrar todos os usuários ao vivo. Se A1 já existe, consulte-a em vez de recriá-la.
+Nesse percurso, preparar cadastros, A2 e sua solicitação pendente. Deixar A1 e B1 ainda não cadastradas para a criação ao vivo. Se a base já tiver essas aulas, consulte-as e use evidência identificada da tentativa recusada, em vez de recriá-las. Não cadastrar todos os usuários ao vivo.
 
 ## 6. Demonstração completa — 30 a 45 minutos
 
 ### Percurso principal de 40 minutos
+
+**Estado inicial recomendado:** contas, curso, UCs, instrutores, turmas e ambientes preparados; ainda sem A1/A2/B1, ausência ou bloqueio simulado. Criar essas ocorrências durante as respectivas etapas. No trecho de cadastros, consultar os registros prontos, sem recriá-los. Se usar uma base totalmente pronta, substituir as gravações por consulta e evidências de ensaio identificadas. F14 é uma alternativa ao fluxo de ausência/remarcação, e não uma segunda alteração obrigatória da mesma A2.
 
 | Tempo | Ação / fichas | Ponto de controle |
 | --- | --- | --- |
