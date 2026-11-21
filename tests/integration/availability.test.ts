@@ -256,6 +256,19 @@ describe('Notificações internas por usuário', () => {
     expect(response.body.items.every((item: { readAt: string | null }) => item.readAt === null)).toBe(true);
     expect(response.body.unreadCount).toBe(await db.notification.count({ where: { userId: instructorUser.id, readAt: null } }));
   });
+  it('oferece ação apenas quando o registro relacionado ainda é autorizado', async () => {
+    const lesson=graph.lessons[0];
+    const own=await db.notification.create({data:{userId:instructorUser.id,title:'Aula alterada',message:`Aula: ${lesson.id}.`}});
+    const denied=await db.notification.create({data:{userId:outsider.id,title:'Aula alterada',message:`Aula: ${lesson.id}.`}});
+    const malformed=await db.notification.create({data:{userId:instructorUser.id,title:'Legado',message:'Aula: ------------------------------------.'}});
+    const response=await get('notifications?pageSize=100',instructorCookie);
+    expect(response.status).toBe(200);
+    expect(response.body.items.find((item:{id:string})=>item.id===own.id).action).toMatchObject({kind:'lesson',id:lesson.id});
+    expect(response.body.items.find((item:{id:string})=>item.id===malformed.id).action).toBeNull();
+    const other=await get('notifications?pageSize=100',outsiderCookie);
+    expect(other.status).toBe(200);
+    expect(other.body.items.find((item:{id:string})=>item.id===denied.id).action).toBeNull();
+  });
   it('marca como lida de forma idempotente e não altera notificações alheias', async () => {
     const own = await db.notification.create({ data: { userId: instructorUser.id, title: 'Leitura fictícia', message: 'Teste de leitura.' } });
     const other = await db.notification.create({ data: { userId: outsider.id, title: 'Alheia fictícia', message: 'Privada.' } });

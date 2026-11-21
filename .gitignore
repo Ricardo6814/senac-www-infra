@@ -50,3 +50,6 @@ database/
 
 # O aplicativo móvel também é um clone Git independente
 mobile/
+
+.installed-version.json
+.installed-version.tmp

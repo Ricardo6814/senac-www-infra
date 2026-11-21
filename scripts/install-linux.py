@@ -98,6 +98,13 @@ def main():
         run(['system', 'df'], env)
         print('Diagnóstico concluído; nenhum arquivo ou serviço foi alterado.')
         return
+    import runpy
+    versions = runpy.run_path(str(ROOT / 'scripts' / 'update-status.py'))
+    report = versions['status']()
+    print('Versão instalada:', (report['installed'] or {}).get('revision', 'não registrada'))
+    print('Versão local:', report['source'] or 'indisponível')
+    print('Versão remota conhecida:', report['available'] or 'execute git fetch origin main para consultar')
+    print('[1/4] Validando configuração e preservando credenciais...', flush=True)
     replacements = {}
 
     def set_value(key, value):
@@ -186,13 +193,14 @@ def main():
         candidate[candidate.index('--env-file') + 1] = str(temporary)
         run([*candidate, 'config', '--quiet'], env)
         if args.update:
-            print('Backup obrigatório antes da atualização...', flush=True)
+            print('[2/4] Backup obrigatório antes da atualização...', flush=True)
             run([*compose, 'exec', '-T', 'backup', 'sh', '/usr/local/bin/senac-backup'], env)
         os.replace(temporary, original)
         temporary = None
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
+    print('[3/4] Construindo e iniciando serviços...', flush=True)
     run([*compose, 'up', '-d', '--build'], env)
     print('Aguardando PostgreSQL, API, frontend e backup...', flush=True)
     deadline = time.monotonic() + 240
@@ -213,6 +221,8 @@ def main():
             raise RuntimeError('Serviços ainda não saudáveis após 4 minutos. Consulte docker compose ps '
                                'e docker compose logs --tail=50. Dados e volumes preservados.')
         time.sleep(2)
+    print('[4/4] Serviços saudáveis. Registrando versão instalada...', flush=True)
+    versions['record']()
     target = origin + ('/login' if args.update else '/primeiro-acesso')
     print(f'Sistema disponível: {target}')
     if not args.update:
