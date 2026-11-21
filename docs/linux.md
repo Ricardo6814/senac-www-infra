@@ -86,3 +86,5 @@ python3 tests/installation/check-linux-installer.py
 ```
 
 Os cenários usam o script Bash/Python real e Docker simulado, cobrindo segredos/permissões, credenciais preservadas, backup antes da atualização, falhas sem gravação, volumes existentes, endereço LAN, HTTPS e leitura do `.env` sem executar código. Esse teste não substitui a instalação com Docker e o aceite na distribuição final.
+
+Consulte `python3 scripts/update-status.py --fetch` para comparar o comprovante da instalação saudável com as fontes locais e a referência remota. O instalador mostra quatro etapas e só atualiza `.installed-version.json` depois dos health checks. Esse arquivo não contém credenciais.
