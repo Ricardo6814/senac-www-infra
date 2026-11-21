@@ -39,8 +39,9 @@ elif a[0] == 'compose':
     def scenario(name, arguments=(), mode='', existing=False, extra=''):
         project = base / name
         (project / 'scripts').mkdir(parents=True)
-        for filename in ('install.sh', 'install-linux.py'):
+        for filename in ('install.sh', 'install-linux.py', 'update-status.py'):
             shutil.copy(ROOT / 'scripts' / filename, project / 'scripts' / filename)
+        shutil.copy(ROOT / 'integration-manifest.json', project / 'integration-manifest.json')
         shutil.copy(ROOT / '.env.example', project / '.env.example')
         if existing:
             text = (ROOT / '.env.example').read_text().replace(

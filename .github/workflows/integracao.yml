@@ -83,6 +83,12 @@ jobs:
         run: npx vitest run --config frontend/vitest.session.config.ts
       - name: Aviso e expiração de sessão no navegador
         run: node frontend/tests/session-expiry.cjs
+      - name: Confirmações, cancelamentos e erros reais
+        run: node frontend/tests/feedback.cjs
+      - name: Política de confirmação e comprovante de instalação
+        run: |
+          npx vitest run --config frontend/vitest.feedback.config.ts
+          python3 tests/installation/check-update-status.py
       - run: npm run test:registration
       - run: npm run test:browser
       - name: Validar Compose
