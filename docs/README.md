@@ -27,3 +27,5 @@ Esta pasta é mantida na infraestrutura durante a migração para `senac-www-doc
 - [Publicação estável do cabeçalho e atualização no Kali](entrega-cabecalho-estavel.md)
 
 - [Funcionamento de segunda a sexta-feira](funcionamento-dias-uteis.md)
+
+- [Aviso antes do tempo limite da sessão](aviso-expiracao-sessao.md)
