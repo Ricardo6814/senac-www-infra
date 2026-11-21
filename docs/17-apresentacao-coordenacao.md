@@ -319,7 +319,7 @@ Nesse percurso, A2 e a solicitação devem estar preparadas; não cadastrar todo
 - **Problema:** João receber dois compromissos simultâneos ou a turma receber duas aulas incompatíveis.
 - **Acesso/permissão:** **Calendário de aulas → Nova aula**, antes da remarcação de A2.
 - **Campos/dados:** B2 tentativa: B, Programação/João, Lab02, 03/03/2027, 19:00–22:00. João já tem A2 no Lab01; B e Lab02 estão livres.
-- **Faça/clique:** tentar publicar e confirmar; ler bloqueio de instrutor; cancelar o formulário. Para conflito isolado de turma, tentar A/Banco de Dados/Maria no Lab02 em 01/03/2027, 19:00–22:00, enquanto A1 existe; depois cancelar.
+- **Faça/clique:** tentar publicar e confirmar; ler bloqueio de instrutor; cancelar o formulário. Para conflito isolado de turma, tentar A/Banco de Dados/Maria no Lab02 em 03/03/2027, 19:00–22:00, enquanto A2 ainda está nesse dia; depois cancelar. Maria e Lab02 estão livres em 03/03; B1 ocupa esses recursos somente em 01/03.
 - **Resultado esperado:** ambas as tentativas recusadas; quantidade de aulas permanece igual. Não tentar corrigir trocando só a sala num conflito de professor.
 - **Benefício:** evita uma agenda inviável para equipe e alunos.
 - **Pergunta:** “Quem prevalece se duas pessoas salvarem ao mesmo tempo?” **Responda:** “O servidor revalida a gravação e pode recusar uma proposta que deixou de estar livre. Uma prévia não é reserva garantida; atualizamos e revisamos.”
