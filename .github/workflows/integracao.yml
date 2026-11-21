@@ -77,6 +77,8 @@ jobs:
             fi
           done
           npx playwright install --with-deps chromium
+      - name: Cabeçalho, pesquisa, notificações, perfil e logout reais
+        run: node frontend/tests/header.cjs
       - run: npm run test:registration
       - run: npm run test:browser
       - name: Validar Compose

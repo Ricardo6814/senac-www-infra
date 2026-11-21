@@ -23,3 +23,5 @@ Esta pasta é mantida na infraestrutura durante a migração para `senac-www-doc
 - [Relatório da entrega regional](resultado-usabilidade-regional.md)
 
 - [Modernização da interface e validação](modernizacao-interface.md)
+
+- [Publicação estável do cabeçalho e atualização no Kali](entrega-cabecalho-estavel.md)
