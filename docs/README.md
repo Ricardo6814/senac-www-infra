@@ -21,3 +21,5 @@ Esta pasta é mantida na infraestrutura durante a migração para `senac-www-doc
 - [Usabilidade, rascunhos e operação regional](usabilidade-regional.md)
 
 - [Relatório da entrega regional](resultado-usabilidade-regional.md)
+
+- [Modernização da interface e validação](modernizacao-interface.md)
