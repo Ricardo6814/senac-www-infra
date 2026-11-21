@@ -8,7 +8,7 @@
     },
     "backend": {
       "repository": "Ricardo6814/senac-www-back",
-      "revision": "a3e221d9d7542fc3a69a7c54030ab523e46d669c"
+      "revision": "51c2015b1e84d106bd255df3732d83e7cd45ad21"
     },
     "api": {
       "repository": "Ricardo6814/senac-www-api",

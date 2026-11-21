@@ -45,3 +45,5 @@ bash scripts/install.sh --update --no-browser
 O instalador exige backup e reconstrói os serviços. Preserve `.env`, senha efetiva do PostgreSQL e volumes. Não use `down -v`. Depois, recarregue o navegador com Ctrl+Shift+R. No app nativo, atualize o bundle/build ou reinicie o Expo com cache limpo, conforme a forma de distribuição usada; atualizar o Docker não atualiza um aplicativo já instalado.
 
 Resultados locais: TypeScript web/API/backend e mobile, build integrado, 243 testes unitários, 358 testes de integração e 53 cenários de cadastro aprovados. As verificações remotas precisam estar aprovadas antes da promoção para `main`. O projeto continua sem comando de lint configurado.
+
+A adoção da grade útil preserva aulas concluídas antigas fora do funcionamento e não exige alterar seu histórico. Uma reserva ainda em rascunho/publicada continua protegida: precisa ser remarcada ou cancelada antes de retirar seu dia da turma. Edições administrativas sem mudança de dias podem manter uma grade legada até a revisão explícita. Essa distinção foi verificada em 26 cenários focados de turmas, incluindo dois novos casos de preservação.
