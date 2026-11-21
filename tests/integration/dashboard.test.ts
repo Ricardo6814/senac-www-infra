@@ -113,7 +113,9 @@ describe('Painel real e contagens no escopo da sessão', () => {
   it('administrador consulta cadastros e aulas reais globais', async () => {
     const response = await get(adminCookie); expect(response.status).toBe(200);
     expect(response.body.counts.classesActive).toBeGreaterThanOrEqual(2);
-    expect(response.body.counts.lessonsWeek).toBeGreaterThanOrEqual(5);
+    // Três aulas úteis próprias e uma alheia; a aula legada de domingo não compõe a semana.
+    expect(response.body.counts.lessonsWeek).toBeGreaterThanOrEqual(4);
+    expect(response.body.counts.lessonsWeek).toBeGreaterThan((await get(coordinatorCookie)).body.counts.lessonsWeek);
   });
   it('usa hoje em Brasília quando a data é omitida', async () => {
     const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
