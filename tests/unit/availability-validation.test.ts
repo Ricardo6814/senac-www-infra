@@ -17,7 +17,7 @@ describe('Contratos de disponibilidade semanal', () => {
     expect(periodSchema.safeParse(period).success).toBe(false);
   });
   it('aceita o término exclusivo de um dia em 1440 e recusa campos persistidos no payload', () => {
-    expect(periodSchema.safeParse({ weekday: 0, startMinute: 1380, endMinute: 1440 }).success).toBe(true);
+    expect(periodSchema.safeParse({ weekday: 5, startMinute: 1380, endMinute: 1440 }).success).toBe(true);
     expect(weeklyAvailabilitySchema.safeParse({ periods: [{ id: randomUUID(), weekday: 0, startMinute: 1380, endMinute: 1440 }] }).success).toBe(false);
     expect(weeklyAvailabilitySchema.safeParse({ periods: [], instructorId: randomUUID() }).success).toBe(false);
   });

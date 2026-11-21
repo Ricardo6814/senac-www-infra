@@ -76,20 +76,20 @@ describe('Painel real e contagens no escopo da sessão', () => {
     const response = await request(app).get('/api/v1/dashboard').set('Cookie', coordinatorCookie).query({ date: referenceDate, userId: admin.id });
     expect(response.status).toBe(422);
   });
-  it('consulta semana de segunda a domingo e conta aulas por início civil em Brasília', async () => {
+  it('consulta semana de segunda a sexta-feira e conta aulas por início civil em Brasília', async () => {
     const response = await get(); expect(response.status).toBe(200);
-    expect(response.body).toMatchObject({ referenceDate, timeZone: 'America/Sao_Paulo', week: { startsOn: '2180-06-12', endsOn: '2180-06-18' } });
-    expect(response.body.counts).toMatchObject({ instructors: 1, instructorsActive: 1, coursesActive: 1, classesActive: 1, curricularUnits: 1, lessonsToday: 3, lessonsWeek: 4, canceledWeek: 2, rescheduledWeek: 3, pendingUnavailability: 1, pendingChanges: 1 });
-    expect(response.body.weekDays).toHaveLength(7);
+    expect(response.body).toMatchObject({ referenceDate, timeZone: 'America/Sao_Paulo', week: { startsOn: '2180-06-12', endsOn: '2180-06-16' } });
+    expect(response.body.counts).toMatchObject({ instructors: 1, instructorsActive: 1, coursesActive: 1, classesActive: 1, curricularUnits: 1, lessonsToday: 3, lessonsWeek: 3, canceledWeek: 2, rescheduledWeek: 3, pendingUnavailability: 1, pendingChanges: 1 });
+    expect(response.body.weekDays).toHaveLength(5);
     expect(response.body.weekDays[0]).toEqual({ date: '2180-06-12', scheduled: 3, canceled: 2, rescheduled: 3 });
-    expect(response.body.weekDays[6]).toEqual({ date: '2180-06-18', scheduled: 1, canceled: 0, rescheduled: 0 });
-    expect(response.body.conflicts).toMatchObject({ count: 0, checked: 3, totalCandidates: 3, limited: false });
+    expect(response.body.weekDays[4]).toEqual({ date: '2180-06-16', scheduled: 0, canceled: 0, rescheduled: 0 });
+    expect(response.body.conflicts).toMatchObject({ count: 0, checked: 2, totalCandidates: 2, limited: false });
     expect(JSON.stringify(response.body)).not.toContain('ALHEIO_SIGILOSO');
     expect(response.headers['cache-control']).toContain('no-store');
   });
   it('oculta rascunhos, cancelamentos privados e verificação administrativa do instrutor', async () => {
     const response = await get(teacherCookie); expect(response.status).toBe(200);
-    expect(response.body.counts).toMatchObject({ instructors: 1, coursesActive: 1, classesActive: 1, curricularUnits: 1, lessonsToday: 2, lessonsWeek: 3, canceledWeek: 1, rescheduledWeek: 2, pendingUnavailability: 1, pendingChanges: 1 });
+    expect(response.body.counts).toMatchObject({ instructors: 1, coursesActive: 1, classesActive: 1, curricularUnits: 1, lessonsToday: 2, lessonsWeek: 2, canceledWeek: 1, rescheduledWeek: 2, pendingUnavailability: 1, pendingChanges: 1 });
     expect(response.body.conflicts).toEqual({ count: null, checked: 0, totalCandidates: 0, limited: false, issues: [] });
     expect(response.body.nextLessons.every((item: { status: string }) => item.status !== 'DRAFT' && item.status !== 'CANCELED')).toBe(true);
     expect(JSON.stringify(response.body)).not.toMatch(/DRAFT|canceledFromDraft|ALHEIO_SIGILOSO/);
@@ -140,7 +140,7 @@ describe('Painel real e contagens no escopo da sessão', () => {
     const auditBefore = await db.auditLog.count({ where: { actorId: coordinator.id } });
     try {
       const response = await get(); expect(response.status).toBe(200);
-      expect(response.body.conflicts).toMatchObject({ count: 2, checked: 3, totalCandidates: 3, limited: false });
+      expect(response.body.conflicts).toMatchObject({ count: 2, checked: 2, totalCandidates: 2, limited: false });
       expect(response.body.conflicts.issues.every((item: { types: string[] }) => item.types.includes('ACADEMIC_BLOCK'))).toBe(true);
       expect(response.body.conflicts.issues.every((item: object) => !('lesson' in item))).toBe(true);
       expect((await db.lesson.findUniqueOrThrow({ where: { id: published.id } })).status).toBe('PUBLISHED');

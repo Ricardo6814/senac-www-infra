@@ -26,7 +26,7 @@ describe('Contrato de prévia de sequências recorrentes', () => {
   });
   it('exige dias da semana válidos e distintos', () => {
     for(const weekdays of [[],[1,1],[-1],[7],[1.5],['1']]) expect(seriesPreviewSchema.safeParse({...input,weekdays}).success).toBe(false);
-    expect(seriesPreviewSchema.safeParse({...input,weekdays:[0,1,2,3,4,5,6]}).success).toBe(true);
+    expect(seriesPreviewSchema.safeParse({...input,weekdays:[1,2,3,4,5]}).success).toBe(true);
   });
   it('permite fim exclusivo à meia-noite e rejeita horários inválidos', () => {
     expect(seriesPreviewSchema.safeParse({...input,startMinute:1380,endMinute:1440}).success).toBe(true);

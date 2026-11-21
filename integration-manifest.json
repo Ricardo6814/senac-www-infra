@@ -4,15 +4,15 @@
   "modules": {
     "frontend": {
       "repository": "Ricardo6814/senac-www-front",
-      "revision": "d5556db6e2e5012301ce20420a664c2a97349edc"
+      "revision": "5fc728b09916578d74b4f800f14abef3324f962c"
     },
     "backend": {
       "repository": "Ricardo6814/senac-www-back",
-      "revision": "fa7ba14cbef6f2828d45d9ec8a1169eb2eec750f"
+      "revision": "a3e221d9d7542fc3a69a7c54030ab523e46d669c"
     },
     "api": {
       "repository": "Ricardo6814/senac-www-api",
-      "revision": "ebc8756a7e455b9b438584e6efe1b33a5e8cd9ff"
+      "revision": "e0322acede00a930d7a434e2ca2826b1e08067d8"
     },
     "database": {
       "repository": "Ricardo6814/senac-www-database",
@@ -20,7 +20,7 @@
     },
     "mobile": {
       "repository": "Ricardo6814/senac-www-mobile",
-      "revision": "b576cf31aeba6f598e2ad33fd0b1f0f09d53936f"
+      "revision": "f3e6668ad6a2824e8fd7f32c0c644326e017064f"
     }
   }
 }
