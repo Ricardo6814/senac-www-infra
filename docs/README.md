@@ -25,3 +25,5 @@ Esta pasta é mantida na infraestrutura durante a migração para `senac-www-doc
 - [Modernização da interface e validação](modernizacao-interface.md)
 
 - [Publicação estável do cabeçalho e atualização no Kali](entrega-cabecalho-estavel.md)
+
+- [Funcionamento de segunda a sexta-feira](funcionamento-dias-uteis.md)

@@ -52,7 +52,7 @@ else:
  instructor=call('POST','/instructors',{'name':'Instrutor runtime '+tag,'email':'docente-'+tag+'@example.invalid','expertise':'Validação','userId':user['id'],'qualifiedUnitIds':[]},201)['item']
  course=call('POST','/courses',{'code':'C-'+tag,'name':'Curso runtime '+tag,'modality':'Presencial','workloadMinutes':24000,'units':[]},201)['item']
  room=call('POST','/rooms',{'name':'Sala runtime '+tag,'identification':'S-'+tag,'type':'CLASSROOM','capacity':20,'resources':[]},201)['item']
- group=call('POST','/classes',{'code':'T-'+tag,'name':'Turma runtime '+tag,'courseId':course['id'],'startDate':'2095-01-01','endDate':'2095-12-31','shift':'Personalizado','weekdays':list(range(7)),'defaultStartMinute':1140,'defaultEndMinute':1320,'roomId':room['id'],'newUnits':[{'code':'UC-'+tag,'name':'UC runtime '+tag,'workloadMinutes':21600,'instructorId':instructor['id'],'qualifyInstructor':True}]},201)['item']
+ group=call('POST','/classes',{'code':'T-'+tag,'name':'Turma runtime '+tag,'courseId':course['id'],'startDate':'2095-01-01','endDate':'2095-12-31','shift':'Personalizado','weekdays':list(range(1,6)),'defaultStartMinute':1140,'defaultEndMinute':1320,'roomId':room['id'],'newUnits':[{'code':'UC-'+tag,'name':'UC runtime '+tag,'workloadMinutes':21600,'instructorId':instructor['id'],'qualifyInstructor':True}]},201)['item']
  assignment=group['units'][0];unit_id=assignment['curricularUnitId'];assert assignment['workloadMinutes']==21600
  passed('Curso, sala, instrutor, turma, nova UC e habilitação persistidos por HTTP')
  setup_teacher={'key':'teacher','newInstructor':{'name':'Docente pacote '+tag,'email':'pacote-'+tag+'@example.invalid','expertise':'Informática'},'unitOrders':[1],'confirmQualifications':True}
@@ -66,15 +66,17 @@ else:
  passed('Tela de turmas pode persistir novo instrutor com UC existente e nova UC na mesma transação HTTP')
  call('POST','/curricular-units',{'code':'D-'+tag,'name':'  UC   RUNTIME '+tag.upper()+'  ','workloadMinutes':21600},409)
  passed('UC equivalente recusada por caixa e espaços sem duplicar cadastro')
- call('PUT','/instructors/'+instructor['id']+'/availability',{'periods':[{'weekday':day,'startMinute':0,'endMinute':1440} for day in range(7)]})
- plan_input={'assignmentId':assignment['id'],'roomId':room['id'],'startsOn':'2095-01-01','endsOn':'2095-12-31','weekdays':list(range(7)),'startMinute':1140,'endMinute':1320,'targetMinutes':21600}
+ call('PUT','/instructors/'+instructor['id']+'/availability',{'periods':[{'weekday':day,'startMinute':0,'endMinute':1440} for day in range(1,6)]})
+ plan_input={'assignmentId':assignment['id'],'roomId':room['id'],'startsOn':'2095-01-01','endsOn':'2095-12-31','weekdays':list(range(1,6)),'startMinute':1140,'endMinute':1320,'targetMinutes':21600}
  call('POST','/lessons/series/preview',{**plan_input,'assignmentId':''},422)
  preview=call('POST','/lessons/series/preview',plan_input);assert preview['canConfirm'] and len(preview['occurrences'])==120 and preview['proposedMinutes']==21600
+ assert all(__import__('datetime').date.fromisoformat(item['date']).weekday()<5 for item in preview['occurrences'])
  result=call('POST','/lessons/series/confirm',{'planToken':preview['planToken'],'status':'PUBLISHED'},201);assert result['count']==120 and result['totalMinutes']==21600
  call('POST','/lessons/series/confirm',{'planToken':preview['planToken'],'status':'PUBLISHED'},409)
  passed('120 aulas de 3h gravadas atomicamente; confirmação repetida recusada')
  query=urllib.parse.urlencode({'start':'2095-01-01T00:00:00-03:00','end':'2095-04-01T00:00:00-03:00','classId':group['id'],'curricularUnitId':unit_id,'shift':'Personalizado','pageSize':100})
- assert call('GET','/lessons?'+query)['total']==90
+ expected_quarter=sum(item['date']<'2095-04-01' for item in preview['occurrences'])
+ assert expected_quarter>0 and call('GET','/lessons?'+query)['total']==expected_quarter
  assert call('GET','/lessons?'+query.replace('Personalizado','Matutino'))['total']==0
  passed('Filtros de UC e turno aplicados pela API sem ampliar o resultado')
  call('PATCH','/classes/'+group['id'],{'defaultStartMinute':480,'defaultEndMinute':720},409)

@@ -263,3 +263,14 @@ describe('Integridade acadêmica e preservação de planejamento', () => {
     expect(await db.lesson.count({ where: { assignmentId: g.assignment.id, status: 'CANCELED' } })).toBe(1);
   });
 });
+
+describe('Adoção da semana útil em turmas legadas',()=>{
+ it.each(['COMPLETED','PUBLISHED'] as const)('preserva aula %s e distingue histórico de reserva ativa',async status=>{
+  const g=await graph();await db.class.update({where:{id:g.group.id},data:{weekdays:[1,3,5,6]}});
+  const old=await db.lesson.create({data:{assignmentId:g.assignment.id,classId:g.group.id,instructorId:g.instructor.id,roomId:g.room.id,startsAt:new Date('2026-06-13T19:00:00-03:00'),endsAt:new Date('2026-06-13T22:00:00-03:00'),status,...(status==='COMPLETED'?{completedAt:new Date('2026-06-14T01:00:00Z')}:{})}});
+  expect((await patch(`classes/${g.group.id}`,{notes:'Revisão administrativa sem alterar a grade antiga'})).status).toBe(200);
+  expect((await patch(`classes/${g.group.id}`,{weekdays:[1,3,5]})).status).toBe(status==='COMPLETED'?200:409);
+  expect(await db.lesson.findUniqueOrThrow({where:{id:old.id}})).toEqual(old);
+  expect((await db.class.findUniqueOrThrow({where:{id:g.group.id}})).weekdays).toEqual(status==='COMPLETED'?[1,3,5]:[1,3,5,6]);
+ });
+});
