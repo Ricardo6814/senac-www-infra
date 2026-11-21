@@ -1,5 +1,7 @@
 # Documentação do SENAC WWW
 
+- [Apresentação prática para a coordenação de Caldas Novas](17-apresentacao-coordenacao.md)
+
 - [Resultado e verificações](resultado-reestruturacao.md)
 - [Reestruturação acadêmica e operação](reestruturacao-academica.md)
 - [Arquitetura](architecture.md)
