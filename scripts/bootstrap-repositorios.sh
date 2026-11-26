@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Aceita invocação por sh sem executar opções exclusivas do Bash nesse shell.
+[ -n "${BASH_VERSION:-}" ] || exec bash "$0" "$@"
 set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 OWNER="${1:-Ricardo6814}"
