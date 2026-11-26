@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "description": "Revis\u00f5es est\u00e1veis dos reposit\u00f3rios, verificadas em conjunto.",
+  "description": "Revisões estáveis dos repositórios, verificadas em conjunto.",
   "modules": {
     "frontend": {
       "repository": "Ricardo6814/senac-www-front",
-      "revision": "950ef131fe68c032dfa5e0826cc0da79adf5083d"
+      "revision": "d54ff60953c4aec633bc32df1a8b5cc7b947170f"
     },
     "backend": {
       "repository": "Ricardo6814/senac-www-back",
