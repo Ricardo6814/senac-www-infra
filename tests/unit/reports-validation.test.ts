@@ -81,7 +81,7 @@ describe('PDFKit produz documentos reais e completos', () => {
     const value=await renderReportPdf(document());
     expect(value.subarray(0,5).toString()).toBe('%PDF-');
     const pages=dimensions(value);expect(pages.length).toBeGreaterThan(0);expect(pages[0][0]).toBeCloseTo(595.28,1);expect(pages[0][1]).toBeCloseTo(841.89,1);
-    const text=pdfText(value);expect(text).toContain('SENAC WWW');expect(text).toContain('Caldas Novas');expect(text).toContain('Planejamento acadêmico');expect(text).toContain('acentuação Ç');expect(text).toContain('09:30');
+    const text=pdfText(value);expect(text).not.toContain('SENAC WWW');expect(text).toContain('Caldas Novas');expect(text).toContain('Planejamento acadêmico');expect(text).toContain('acentuação Ç');expect(text).toContain('09:30');
   });
   it('repete cabeçalhos, numera páginas e conserva o último registro de tabela longa', async () => {
     const rows=Array.from({length:120},(_,index)=>({id:`MARCADOR_${index}`,content:`Linha ${index} · descrição de aula com acentos e horário. `.repeat(8)}));
@@ -93,7 +93,7 @@ describe('PDFKit produz documentos reais e completos', () => {
     expect(tablePages.length).toBeGreaterThan(2);
     // Uma página final apenas de observações não é parte da tabela.
     for(const [index,page] of pageTexts.entries()){
-      expect(page).toContain('SENAC WWW');expect(page).toMatch(/Página\s+\d+\s+de\s+\d+/);
+      expect(page).not.toContain('SENAC WWW');expect(page).toMatch(/Página\s+\d+\s+de\s+\d+/);
       if(index<pageTexts.length-1||!page.includes('Observações'))expect(page).toContain('Identificação');
     }
   });
