@@ -65,5 +65,37 @@ describe('Unidades: isolamento real e catálogos compartilhados',()=>{
  });
  it('configura nome regional e deslocamento padrão com auditoria válida',async()=>{const old=(await api('get','/regional/settings')).body;const response=await api('put','/regional/settings').send({regionalName:'Regional de teste',defaultTravelMinutes:45});expect(response.status).toBe(204);expect((await api('get','/regional/context')).body.regionalName).toBe('Regional de teste');expect((await api('get','/regional/overview')).body.items.some((unit:{id:string})=>unit.id===first)).toBe(true);expect((await api('put','/regional/settings',first,coordinatorCookie).send({regionalName:'Proibido',defaultTravelMinutes:0})).status).toBe(403);await api('put','/regional/settings').send(old);});
  it('aplica as mesmas concessões ao token nativo do aplicativo',async()=>{const token=jwt.sign({ver:0},process.env.JWT_SECRET!,{algorithm:'HS256',issuer:'senac-www',audience:'senac-www-mobile',subject:coordinator,expiresIn:'10m'});expect((await request(app).get('/api/v1/rooms').set('Authorization','Bearer '+token).set('X-Unit-Id',first)).status).toBe(200);expect((await request(app).get('/api/v1/rooms').set('Authorization','Bearer '+token).set('X-Unit-Id',second)).status).toBe(403);});
+ it('piloto é privado, validado e não cria resultados automaticamente',async()=>{
+  const endpoint='/experience/preferences/pilot-sessions';expect((await api('get',endpoint)).body.data).toBeNull();
+  const pilot={id:randomUUID(),date:'2026-11-26',version:'teste-local',participant:'COORD_01',role:'COORDINATOR',tasks:['register','draft','class','conflict','confirm','network','notice','update'].map(id=>({id,outcome:'NOT_RUN',seconds:0,clicks:0,errors:0,help:0,notes:''}))};
+  expect((await api('put',endpoint).send([pilot])).status).toBe(204);expect((await api('get',endpoint)).body.data[0].tasks.every((task:{outcome:string})=>task.outcome==='NOT_RUN')).toBe(true);
+  expect((await api('get',endpoint,second)).body.data).toBeNull();expect((await api('get',endpoint,first,coordinatorCookie)).body.data).toBeNull();
+  const revision=(await api('get',endpoint)).body.revision;expect(typeof revision).toBe('string');expect((await api('put',endpoint).set('X-Pilot-Revision','new').send([pilot])).status).toBe(409);expect((await api('put',endpoint).set('X-Pilot-Revision',revision).send([pilot])).status).toBe(204);
+  expect((await api('put',endpoint).send([{...pilot,tasks:[]}])).status).toBe(422);
+  const role=await db.role.upsert({where:{code:'INSTRUCTOR'},create:{code:'INSTRUCTOR'},update:{}});const user=await db.user.create({data:{name:'Instrutor de piloto',email:randomUUID()+'@example.invalid',passwordHash:'not-a-login-hash',roleId:role.id,unitAccessConfigured:true,memberships:{create:{unitId:first}}}});
+  expect((await api('get',endpoint,first,cookie(user.id))).status).toBe(403);expect((await api('put',endpoint,first,cookie(user.id)).send([pilot])).status).toBe(403);await db.user.update({where:{id:user.id},data:{active:false,tokenVersion:{increment:1}}});
+ });
+ it('pendências e troca guiada usam vínculos reais e não alteram aulas na prévia',async()=>{
+  const unit=await db.curricularUnit.create({data:{name:'UC guia '+tag,code:'GUIA-'+tag,workloadMinutes:1200}});const guideCourse=await db.course.create({data:{name:'Curso guia '+tag,code:'CUR-GUIA-'+tag,modality:'Presencial',workloadMinutes:1200,units:{create:{curricularUnitId:unit.id,executionOrder:1}}}});
+  const teacher=await db.instructor.create({data:{name:'Docente guia',email:randomUUID()+'@example.invalid',expertise:'Teste',qualifications:{create:{curricularUnitId:unit.id}}}});
+  const group=await db.class.create({data:{unitId:first,code:'GUIA-'+tag,name:'Turma guia',courseId:guideCourse.id,roomId:room,startDate:new Date('2096-01-01'),endDate:new Date('2096-12-31'),shift:'Noturno',weekdays:[1,2,3,4,5],defaultStartMinute:1140,defaultEndMinute:1320,coordinators:{create:{userId:coordinator}}}});
+  const assignment=await db.classCurricularUnit.create({data:{classId:group.id,curricularUnitId:unit.id,instructorId:teacher.id,workloadMinutes:1200}});
+  const lesson=await db.lesson.create({data:{unitId:first,classId:group.id,assignmentId:assignment.id,instructorId:teacher.id,roomId:room,status:'PUBLISHED',startsAt:new Date('2096-06-04T19:00:00-03:00'),endsAt:new Date('2096-06-04T22:00:00-03:00')}});
+  const workspace=await api('get','/experience/classes/'+group.id,first,coordinatorCookie);expect(workspace.status).toBe(200);expect(workspace.body.readiness.unallocatedMinutes).toBe(1020);expect(workspace.body.readiness.tasks.some((task:{action:string})=>task.action==='availability')).toBe(true);
+  const endpoint='/experience/classes/'+group.id+'/schedule/preview';const proposal={weekdays:[1,2,3,4,5],startMinute:1080,endMinute:1260};
+  const preview=await api('post',endpoint).send(proposal);expect(preview.status).toBe(200);expect(preview.body.blockedCount).toBe(1);expect(preview.body.expansion).toEqual({...proposal,endMinute:1320});expect(preview.body.expansionRequired).toBe(true);
+  expect((await db.lesson.findUniqueOrThrow({where:{id:lesson.id}})).version).toBe(lesson.version);expect((await db.class.findUniqueOrThrow({where:{id:group.id}})).updatedAt).toEqual(group.updatedAt);
+  expect((await api('post',endpoint).send({...proposal,weekdays:[0]})).status).toBe(422);expect((await api('post',endpoint).send({...proposal,endMinute:1080})).status).toBe(422);
+  const secondPage=await api('post',endpoint).send({...proposal,page:2});expect(secondPage.body.blockedCount).toBe(1);expect(secondPage.body.items).toEqual([]);
+  const denied=await api('post',endpoint,second).send(proposal);expect([403,404]).toContain(denied.status);
+  const patch=(body:object)=>request(app).patch('/api/v1/classes/'+group.id).set('Origin',process.env.APP_ORIGIN!).set('Cookie',adminCookie).set('X-Unit-Id',first).send(body);
+  expect((await patch({defaultStartMinute:1080,defaultEndMinute:1260,expectedUpdatedAt:group.updatedAt.toISOString()})).status).toBe(409);
+  expect((await patch({defaultStartMinute:1080,defaultEndMinute:1320,expectedUpdatedAt:group.updatedAt.toISOString()})).status).toBe(200);
+  await db.instructorAvailability.createMany({data:[1,2,3,4,5].map(weekday=>({instructorId:teacher.id,weekday,startMinute:1080,endMinute:1320}))});
+  const move=await api('post','/lessons/'+lesson.id+'/reschedule').send({version:lesson.version,reason:'Troca guiada de teste',startsAt:'2096-06-04T18:00:00-03:00',endsAt:'2096-06-04T21:00:00-03:00',roomId:room});expect(move.status).toBe(200);
+  const checked=await api('post',endpoint).send(proposal);expect(checked.body.blockedCount).toBe(0);expect((await patch({defaultStartMinute:1080,defaultEndMinute:1260,expectedUpdatedAt:checked.body.item.updatedAt})).status).toBe(200);
+  const ready=await api('get','/experience/classes/'+group.id);expect(ready.body.readiness.tasks.some((task:{action:string})=>task.action==='availability')).toBe(false);
+ });
+
  it('revoga sessões ao remover acesso e não concede unidade original como fallback',async()=>{expect((await api('put',`/regional/users/${coordinator}/units`).send({unitIds:[]})).status).toBe(204);expect((await api('get','/rooms',first,coordinatorCookie)).status).toBe(401);const user=await db.user.findUniqueOrThrow({where:{id:coordinator}});expect(user.unitAccessConfigured).toBe(true);expect(await db.unitMembership.count({where:{userId:coordinator}})).toBe(0);});
 });

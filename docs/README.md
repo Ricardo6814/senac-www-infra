@@ -31,3 +31,6 @@ Esta pasta é mantida na infraestrutura durante a migração para `senac-www-doc
 - [Funcionamento de segunda a sexta-feira](funcionamento-dias-uteis.md)
 
 - [Aviso antes do tempo limite da sessão](aviso-expiracao-sessao.md)
+
+- [Oito prioridades e entrega operacional](entrega-operacional.md)
+- [Operação, responsáveis e suporte](operacao-e-suporte.md)

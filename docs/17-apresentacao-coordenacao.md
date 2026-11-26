@@ -7,6 +7,8 @@
 
 > Fala de abertura: “Vou apresentar situações que a coordenação enfrenta: organizar turmas, distribuir aulas, lidar com ausências e conferir o que ainda falta ministrar. Usaremos somente dados fictícios. Nosso foco é mostrar o trabalho que o sistema ajuda a executar e os pontos que continuam dependendo de decisão da equipe.”
 
+> Complemento da entrega operacional: o texto antigo de 100 aulas foi substituído pela consulta do limite da instalação. A central da turma agora oferece pendências com ações e “Trocar horário com revisão”; a execução do piloto pode ser registrada em “Piloto e operação”. Ver [entrega-operacional.md](entrega-operacional.md). As revisões na seção 2.1 identificam a análise original do roteiro.
+
 ## 1. Como usar este roteiro
 
 - **5 minutos:** use o percurso executivo da seção 4; comece com os cadastros preparados.
@@ -45,7 +47,7 @@ O roteiro foi elaborado na branch documental `docs/apresentacao-coordenacao`, a 
 | Planejamento | Gera propostas sujeitas a disponibilidade, saldo e conflitos. Não é otimizador global, não garante a melhor grade e não rearranja aulas existentes sozinho. |
 | Feriados | Demonstre bloqueio cadastrado no calendário acadêmico. Não prometa carga automática de todos os feriados municipais, estaduais e nacionais. |
 | Dias de funcionamento | Novas operações respeitam segunda a sexta. Não ofereça sábado/domingo nesta implantação. Registros históricos não são apagados por isso. |
-| Mais de 100 aulas | O limite técnico do servidor é configurável: padrão de 1.000, aceitando configuração de 1 a 5.000. A tela “Planejar UCs” ainda contém um texto de limite 100 desatualizado; não use essa frase como prova do limite real. Ensaiar o volume configurado antes de prometê-lo. |
+| Mais de 100 aulas | O limite técnico do servidor é configurável: padrão de 1.000, aceitando configuração de 1 a 5.000. A tela consulta o limite real da instalação. Ensaiar o volume configurado antes de prometê-lo. |
 | Capacidade e equipamentos | Cadastro de capacidade/recursos auxilia a escolha. Não prometer validação automática de adequação pedagógica ou lotação por alunos sem conferência específica. |
 | Relatórios | Exportação implementada em PDF e CSV. CSV pode ser aberto em planilhas; não anunciar exportação nativa XLSX. Há limite de 2.000 registros por documento, com recusa e orientação para filtrar. |
 | Carga horária | Horas de relógio: 1h = 60 minutos. Carga sem alocação e carga ainda não realizada são conceitos diferentes. Rascunhos reservam recursos e carga; relatórios distribuíveis não incluem rascunhos. |
@@ -388,7 +390,7 @@ Nesse percurso, preparar cadastros, A2 e sua solicitação pendente. Deixar A1 e
 - **Acesso/permissão:** **Calendário de aulas → Planejar UCs**; turma B autorizada.
 - **Campos/dados:** B; salas Lab01/Lab02; **De** 01/07/2027, **Até** 30/11/2027; dias seg–sex; janela 18:00–21:00; duração máxima 180 min; carga máxima por dia 180 min; intervalo entre novas aulas 0 min.
 - **Faça/clique:** **Gerar prévia do planejamento** → revisar ordem, responsáveis, datas, salas e faltas. Se apenas B1 estiver cadastrada, são 237h e 79 novas aulas. Se incompleto, ler motivos e ajustes sugeridos, ampliar período/janelas válidas ou rever recursos; gerar outra prévia. Na apresentação curta, apenas revisar e fechar; se houver tempo e ensaio, **Publicar plano das UCs** e confirmação final.
-- **Resultado esperado:** plano completo pode ser confirmado; incompleto não deve ser gravado como se fosse completo. Aulas existentes não são rearranjadas. O texto de “100 aulas” desta modal está desatualizado frente ao limite configurável do servidor; esta massa de 79 não depende dessa divergência.
+- **Resultado esperado:** plano completo pode ser confirmado; incompleto não deve ser gravado como se fosse completo. Aulas existentes não são rearranjadas. A modal consulta o limite configurado na instalação; esta massa de 79 respeita o limite padrão.
 - **Benefício:** revisão conjunta do currículo e compreensão dos impedimentos.
 - **Pergunta:** “Ele coloca todas as UCs em paralelo?” **Responda:** “Este fluxo respeita a ordem curricular e as regras da busca. Não devemos prometer uma otimização pedagógica global ou ignorar a revisão humana.”
 
@@ -542,7 +544,7 @@ Use respostas curtas e complemente com a ficha correspondente. Se não souber al
 | “E se faltarem salas ou horários?” | “A prévia explica os impedimentos encontrados e pode sugerir ajustes. Ela pode não completar a carga; nesse caso revisamos os parâmetros, sem gravar um plano incompleto como completo.” |
 | “Existem sábados letivos?” | “Nesta configuração as novas operações estão restritas a segunda a sexta. Se a operação institucional mudar, isso exige análise e alteração validada.” |
 | “Posso planejar seis meses de uma vez?” | “Sim, dentro das datas, saldo, disponibilidade e limites técnicos. A prévia da sequência aceita até 366 dias; o lote precisa caber nos recursos e ser revisado.” |
-| “Mais de 100 aulas funcionam?” | “O servidor atual tem limite configurável, padrão 1.000, e há testes para sequências maiores que 100. Existe um texto antigo na modal de várias UCs; precisamos alinhar interface e configuração antes de prometer um lote específico.” |
+| “Mais de 100 aulas funcionam?” | “O servidor atual tem limite configurável, padrão 1.000, e há testes para sequências maiores que 100. A modal consulta o limite do servidor; ainda precisamos ensaiar o lote pretendido na instalação.” |
 | “Esse sistema decide a melhor ordem pedagógica?” | “Não substitui a coordenação. A ordem e os parâmetros são informados e a proposta precisa de revisão pedagógica.” |
 | “Se eu fechar o navegador, perco tudo?” | “Vários formulários têm rascunho protegido, mas é preciso observar a indicação de salvamento. Não é garantia para qualquer campo ou dispositivo, e senhas não são recuperadas por rascunho.” |
 | “Funciona sem internet?” | “Não como sistema acadêmico offline completo. Preserve o preenchimento e reconecte. Escritas sem resposta precisam ser conferidas antes de repetir.” |
@@ -659,4 +661,4 @@ A lista usa caminhos relativos à raiz da infraestrutura integrada, onde os mód
 
 **Verificação realizada para este arquivo:** inspeção dos códigos e rótulos acima, confronto das permissões e regras críticas, revisão das datas/dias úteis, consistência de cargas e ordem dos cenários e checagem das referências documentais. Esta tarefa não executou cadastros nem alterou registros da instalação da unidade. Os testes de software das entregas anteriores não são registrados aqui como apresentação realizada.
 
-**Problemas documentais identificados:** documentos históricos de automação ainda mencionam limite fixo de 100 e a modal de planejamento em lote mantém frase semelhante, embora o servidor atual use limite configurável. O roteiro prioriza o código atual e explicita a divergência. Não foram alteradas regras de negócio para mascarar essa diferença.
+**Problema identificado na análise original e corrigido na entrega operacional:** a frase de limite fixo de 100 aulas foi substituída por consulta ao limite real da instalação, e o guia de automação foi atualizado. Documentos de versões antigas são registros históricos. Não se deve confundir o limite de aulas com o limite de registros por lote de importação CSV.
