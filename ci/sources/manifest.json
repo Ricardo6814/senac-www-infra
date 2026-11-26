@@ -1,10 +1,10 @@
 {
   "frontend": {
     "repository": "Ricardo6814/senac-www-front",
-    "revision": "1c6a367ea3a3d1a28ed0b85110a29363c156b200",
+    "revision": "950ef131fe68c032dfa5e0826cc0da79adf5083d",
     "file": "frontend.tar.gz",
-    "sha256": "805b51d6c535504fd3ec65a0e44541cfc8c7a167eebdb882f3956940f81cd32c",
-    "bytes": 156698
+    "sha256": "e2b4562492aebd311f3dace11c8fbc28929a9d9a80ef848977ca8e2f292a41c3",
+    "bytes": 158887
   },
   "backend": {
     "repository": "Ricardo6814/senac-www-back",
@@ -29,9 +29,9 @@
   },
   "mobile": {
     "repository": "Ricardo6814/senac-www-mobile",
-    "revision": "e8376fbd172f63003df011dfaad4cd4b98bf7329",
+    "revision": "f39f8c006181dd34ef29df0e68fa8239aa00e2e8",
     "file": "mobile.tar.gz",
-    "sha256": "204a40b3baff64c09df7093ca4dea739f1ae37b7da6d7819d1c56f88911ba488",
-    "bytes": 90356
+    "sha256": "b692da97f636d7898f03b20d1f05935714b87d4df7b1e998abb23a9b5fe075d0",
+    "bytes": 90584
   }
 }

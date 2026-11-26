@@ -79,6 +79,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Cabeçalho, pesquisa, notificações, perfil e logout reais
         run: node frontend/tests/header.cjs
+      - name: Paleta institucional, contraste e responsividade
+        run: node frontend/tests/palette.cjs
       - name: Regras de contagem da sessão
         run: npx vitest run --config frontend/vitest.session.config.ts
       - name: Aviso e expiração de sessão no navegador
