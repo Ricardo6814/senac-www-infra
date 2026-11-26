@@ -19,3 +19,7 @@ Para cada tarefa registrar: participante codificado, perfil, versão, tempo, qua
 Critérios de aprovação: nenhum acesso indevido, nenhuma gravação duplicada, nenhum dado perdido, cancelamento sem alterações, todas as tarefas essenciais concluídas. Qualquer falha nesses critérios bloqueia expansão regional. Problemas visuais menores devem ter responsável e prazo.
 
 Coordenação valida o fluxo acadêmico; TI executa atualização e restauração em homologação; instrutores validam consulta e solicitações. Testar ao menos desktop e celular, tema claro/escuro e conexão instável. Testes automatizados não substituem essa observação com pessoas.
+
+## Registrar a observação no sistema
+
+Coordenação e administração podem usar **Piloto e operação**, informando revisão instalada, código do participante e perfil. Cada tarefa inicia como Não executado. Iniciar/encerrar medição não aprova a tarefa: o observador informa o resultado real. Salvar persiste a sessão privada por usuário/unidade e Exportar observações CSV permite consolidar a avaliação. O aceite permanece uma decisão da equipe. Preencher titulares e canais conforme [operacao-e-suporte.md](operacao-e-suporte.md).
