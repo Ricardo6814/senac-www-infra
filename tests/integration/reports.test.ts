@@ -154,10 +154,10 @@ describe('Autorização e limites das exportações',()=>{
 describe('PDFs e CSVs entregues pela API',()=>{
  it.each(types)('gera um PDF real de %s com conteúdo publicado',async type=>{
   const r=await file('reports/export/pdf',query(type));expect(r.status).toBe(200);expect(r.headers['content-type']).toMatch(/^application\/pdf/);const buffer=r.body as Buffer;expect(buffer.subarray(0,5).toString()).toBe('%PDF-');
-  const extracted=text(buffer);expect(extracted).toContain('SENAC WWW');expect(extracted).toContain('Caldas Novas');expect(extracted).toContain('2094');expect(extracted).not.toContain('SIGILOSO_ALHEIO');expect(extracted).not.toContain('NOTA_PRIVADA_DE_CONTATO');expect(extracted).not.toContain('SEGREDO_HISTÓRICO_RASCUNHO');
+  const extracted=text(buffer);expect(extracted).not.toContain('SENAC WWW');expect(extracted).toContain('Caldas Novas');expect(extracted).toContain('2094');expect(extracted).not.toContain('SIGILOSO_ALHEIO');expect(extracted).not.toContain('NOTA_PRIVADA_DE_CONTATO');expect(extracted).not.toContain('SEGREDO_HISTÓRICO_RASCUNHO');
  });
  it('controla disposição/arquivo, sem cache de respostas autenticadas',async()=>{
-  const inline=await file('reports/export/pdf',query('class-weekly',{download:'false'}));expect(inline.status).toBe(200);expect(inline.headers['content-disposition']).toMatch(/^inline; filename="senac-www-/);expect(inline.headers['cache-control']).toContain('no-store');
+  const inline=await file('reports/export/pdf',query('class-weekly',{download:'false'}));expect(inline.status).toBe(200);expect(inline.headers['content-disposition']).toMatch(/^inline; filename="relatorio-/);expect(inline.headers['cache-control']).toContain('no-store');
   const downloaded=await file('reports/export/pdf',query('planning',{download:'true',orientation:'portrait'}));expect(downloaded.status).toBe(200);expect(downloaded.headers['content-disposition']).toMatch(/^attachment;/);
   const info=execFileSync('pdfinfo',['-'],{input:downloaded.body as Buffer,encoding:'utf8'});expect(info).toMatch(/595\.\d+\s+x\s+841\.\d+/);
  });
