@@ -34,3 +34,5 @@ Esta pasta é mantida na infraestrutura durante a migração para `senac-www-doc
 
 - [Oito prioridades e entrega operacional](entrega-operacional.md)
 - [Operação, responsáveis e suporte](operacao-e-suporte.md)
+
+- [Paleta institucional e prévias do início](paleta-institucional.md)
