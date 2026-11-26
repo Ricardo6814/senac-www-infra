@@ -89,6 +89,8 @@ jobs:
         run: |
           npx vitest run --config frontend/vitest.feedback.config.ts
           python3 tests/installation/check-update-status.py
+      - name: Pendências, troca guiada, comparação e piloto
+        run: node frontend/tests/operational.cjs
       - run: npm run test:registration
       - run: npm run test:browser
       - name: Validar Compose
