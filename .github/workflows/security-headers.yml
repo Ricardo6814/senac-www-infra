@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Restaurar componentes nas revisões integradas
+        run: python3 scripts/snapshot-ci.py extract
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: HTTP, HTTPS e navegador com CSP real
         run: |
