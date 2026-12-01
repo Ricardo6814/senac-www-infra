@@ -9,8 +9,11 @@ cookies=http.cookiejar.CookieJar();client=urllib.request.build_opener(urllib.req
 def call(method,path,data=None,status=200,binary=False,opener=client,headers=None):
  request=urllib.request.Request(base+path,data=None if data is None else json.dumps(data).encode(),method=method,headers={'Origin':origin,'Content-Type':'application/json',**(headers or {})})
  try:
-  with opener.open(request,timeout=90) as response:code=response.status;raw=response.read()
- except urllib.error.HTTPError as error:code=error.code;raw=error.read()
+  with opener.open(request,timeout=90) as response:code=response.status;raw=response.read();response_headers=response.headers
+ except urllib.error.HTTPError as error:code=error.code;raw=error.read();response_headers=error.headers
+ assert response_headers.get_all('Cache-Control')==['no-store'],(path,'cache da API')
+ assert len(response_headers.get_all('Content-Security-Policy') or [])==1,(path,'CSP duplicada/ausente')
+ assert response_headers.get_all('X-Frame-Options')==['SAMEORIGIN'],(path,'enquadramento da API')
  assert code==status,f'{method} {path}: HTTP {code}, esperado {status}; {raw[:350]!r}'
  return raw if binary else (json.loads(raw) if raw else None)
 def passed(name):checks.append(name);print('OK:',name,flush=True)

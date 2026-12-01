@@ -72,3 +72,13 @@ Esta entrega usa os repositórios separados e não exige atualização do origin
 A sequência usa automaticamente a carga ainda não alocada da UC; a prévia calcula a distribuição e valida os recursos. Ao abrir uma aula de sequência, a coordenação pode escolher **Excluir sequência de aulas**, revisar a quantidade e digitar EXCLUIR. Essa operação cancela a programação inteira atomicamente, preserva o histórico e bloqueia sequências com aulas realizadas. Aulas avulsas ou antigas sem vínculo de sequência comprovado não são agrupadas por semelhança. Canceladas podem ser consultadas pelo filtro de situação.
 
 As cores são atribuídas automaticamente por identificador do instrutor, com legenda na tela e no calendário mensal PDF. Não é necessário configurar cores manualmente.
+
+### Cabeçalhos de segurança e relatório ZAP
+
+O Nginx aplica CSP e proteção contra enquadramento, políticas de origem e permissões em HTTP e HTTPS, inclusive em erros. A API continua com suas validações e Helmet; o proxy evita cabeçalhos duplicados. HTML e API usam `Cache-Control: no-store`; recursos públicos versionados mantêm cache explícito. Robots é texto sem indexação e sitemap inexistente retorna 404, sem carregar a SPA.
+
+O relatório recebido de 30/11/2026 examinou apenas cinco URLs por GET. Os dois alertas médios e quatro baixos se referem a cabeçalhos do frontend. “Modern Web Application” é informativo; cache de recursos públicos é intencional. Esses resultados não comprovam segurança de autenticação, permissões ou gravações. Após atualizar/recompilar o frontend, repetir o ZAP no endereço real, preferencialmente em homologação, com navegação autenticada autorizada. Nenhuma nova varredura foi executada na rede privada do usuário nesta entrega.
+
+COOP/COEP dependem de contexto seguro para aplicação completa pelos navegadores; habilitar HTTPS com certificado confiável conforme `docs/https.md`. Não basta enviar esses cabeçalhos em HTTP por IP. A CSP permite estilos inline necessários ao calendário e PDF local via blob, mantendo scripts inline/eval e objetos bloqueados.
+
+Validação reproduzível: `python3 tests/docker/security-headers.py` usa containers descartáveis, certificado fictício validado e 20 respostas HTTP/HTTPS; com `HEADER_TEST_BROWSER_COMMAND=node` também verifica estilos, scripts locais, PDF e bloqueio de script inline (requer Playwright, Chromium e PDFKit). Os testes Docker de integração verificam a política de cache e a ausência de CSP duplicada nas respostas reais da API.
