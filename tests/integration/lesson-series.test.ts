@@ -217,3 +217,24 @@ it('alinha a busca ao passo da janela e ao horário da turma antes de confirmar'
  const r=await preview(g,{endsOn:day,startMinute:0,endMinute:1440,targetMinutes:60,alternatives:{roomIds:[],durationMinutes:60,stepMinutes:15}});
  expect(r.status).toBe(200);expect(r.body.occurrences[0].startsAt).toBe(day+'T22:15:00.000Z');expect((await confirm(r.body.planToken)).status).toBe(201);
 });
+
+it('retira uma sequência atomicamente, com histórico, permissões e controle de versão',async()=>{
+ const g=await graph();const p=await preview(g,{targetMinutes:240});const result=await confirm(p.body.planToken);expect(result.status).toBe(201);const id=result.body.items[0].id;
+ const path='/api/v1/lessons/'+id+'/sequence';
+ const summary=await request(app).get(path).set('Cookie',adminCookie);expect(summary.status).toBe(200);expect(summary.body.count).toBeGreaterThan(0);
+ expect((await request(app).get(path).set('Cookie',outsiderCookie)).status).toBe(403);
+ expect((await request(app).post(path+'/remove').set('Cookie',instructorCookie).set('Origin',origin).send({items:summary.body.items.map(({id,version}:{id:string;version:number})=>({id,version}))})).status).toBe(403);
+ const items=summary.body.items.map(({id,version}:{id:string;version:number})=>({id,version}));
+ const stale=await request(app).post(path+'/remove').set('Cookie',adminCookie).set('Origin',origin).send({items:items.map((item:{id:string;version:number})=>({...item,version:item.version+1}))});expect(stale.status).toBe(409);
+ expect(await db.lesson.count({where:{assignmentId:g.assignment.id,status:'CANCELED'}})).toBe(0);
+ const removed=await request(app).post(path+'/remove').set('Cookie',adminCookie).set('Origin',origin).send({items});expect(removed.status).toBe(200);expect(removed.body.count).toBe(items.length);
+ expect(await db.lesson.count({where:{assignmentId:g.assignment.id,status:'CANCELED'}})).toBe(items.length);
+ expect(await db.lessonChangeHistory.count({where:{lessonId:{in:items.map((item:{id:string})=>item.id)}}})).toBe(items.length);
+ expect((await request(app).post(path+'/remove').set('Cookie',adminCookie).set('Origin',origin).send({items})).status).toBe(409);
+});
+it('não retira parcialmente uma sequência que contém aula realizada',async()=>{
+ const g=await graph();const p=await preview(g,{targetMinutes:240});const result=await confirm(p.body.planToken);const id=result.body.items[0].id;await db.lesson.update({where:{id},data:{status:'COMPLETED',completedAt:new Date()}});
+ const path='/api/v1/lessons/'+id+'/sequence';const summary=await request(app).get(path).set('Cookie',adminCookie);
+ const items=summary.body.items.map(({id,version}:{id:string;version:number})=>({id,version}));
+ expect((await request(app).post(path+'/remove').set('Cookie',adminCookie).set('Origin',origin).send({items})).status).toBe(409);expect(await db.lesson.count({where:{assignmentId:g.assignment.id,status:'CANCELED'}})).toBe(0);
+});
