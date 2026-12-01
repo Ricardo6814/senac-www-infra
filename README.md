@@ -66,3 +66,9 @@ O cadastro de curso agora permite cadastrar/vincular instrutores e várias turma
 Para **cadastrar UCs e novos instrutores dentro da própria turma**, consulte
 [o fluxo de Turmas e a atualização dos seis repositórios](docs/turma-ucs-instrutores.md).
 Esta entrega usa os repositórios separados e não exige atualização do original.
+
+### Operações do calendário
+
+A sequência usa automaticamente a carga ainda não alocada da UC; a prévia calcula a distribuição e valida os recursos. Ao abrir uma aula de sequência, a coordenação pode escolher **Excluir sequência de aulas**, revisar a quantidade e digitar EXCLUIR. Essa operação cancela a programação inteira atomicamente, preserva o histórico e bloqueia sequências com aulas realizadas. Aulas avulsas ou antigas sem vínculo de sequência comprovado não são agrupadas por semelhança. Canceladas podem ser consultadas pelo filtro de situação.
+
+As cores são atribuídas automaticamente por identificador do instrutor, com legenda na tela e no calendário mensal PDF. Não é necessário configurar cores manualmente.
