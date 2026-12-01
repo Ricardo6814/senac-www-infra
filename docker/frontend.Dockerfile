@@ -11,7 +11,8 @@ RUN --mount=type=bind,source=.,target=/src,readonly \
     npm run build -w frontend && \
     mkdir -p /out/etc/nginx/conf.d /out/usr/share/nginx/html && \
     cp -a frontend/dist/. /out/usr/share/nginx/html/ && \
-    cp docker/nginx.conf /out/etc/nginx/conf.d/default.conf && cp docker/nginx-https.conf /out/etc/nginx/https-server.conf
+    cp docker/nginx.conf /out/etc/nginx/conf.d/default.conf && cp docker/nginx-https.conf /out/etc/nginx/https-server.conf && \
+    cp docker/security-headers.conf docker/cache-policy.conf /out/etc/nginx/
 FROM nginxinc/nginx-unprivileged:1.28-alpine
 COPY --chown=101:101 --from=build /out /
 EXPOSE 8080
