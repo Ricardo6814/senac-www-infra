@@ -1,10 +1,10 @@
 {
   "frontend": {
     "repository": "Ricardo6814/senac-www-front",
-    "revision": "f114ba52e028fe2c9143696697c567ca44b1f924",
+    "revision": "48dd71d347dc1d01ee9b7e34748f0f7aebc56e88",
     "file": "frontend.tar.gz",
-    "sha256": "aafa9b2e86288eed2082a46e27a6380db23b443e0fbc641e04f92d75d5db7f3f",
-    "bytes": 158409
+    "sha256": "5545e033991319470373e4ba7a19540abfd3fb038c3b47c488bc3dc154b71d52",
+    "bytes": 159779
   },
   "backend": {
     "repository": "Ricardo6814/senac-www-back",
